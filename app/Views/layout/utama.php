@@ -98,7 +98,7 @@ $segmenAktif = service('uri')->getSegment(1);
                     </li>
 
                     <li class="nav-item">
-                        <a href="#" class="nav-link" data-lte-toggle="treeview" role="button" aria-expanded="false">
+                        <a href="#" class="nav-link" role="button" aria-expanded="false">
                             <i class="nav-icon bi bi-ui-checks"></i>
                             <p>Survei <i class="nav-arrow bi bi-chevron-right"></i></p>
                         </a>
