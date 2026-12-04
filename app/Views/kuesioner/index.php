@@ -56,7 +56,7 @@ function tambahOpsi(nilai=''){
  const inp=document.createElement('input');inp.className='form-control';inp.name='pilihan[]';inp.maxLength=255;inp.required=true;inp.value=nilai;
  const hapus=document.createElement('button');hapus.type='button';hapus.className='btn btn-sm btn-outline-danger tombol-hapus-opsi';hapus.innerHTML='<i class="bi bi-trash"></i>';hapus.title='Hapus pilihan';
  hapus.addEventListener('click',()=>{d.remove();perbaruiBobot()});
- d.append(n,inp, hapus);box.append(d);perbaruiBobot();
+ d.append(n,inp, hapus);const aksi=box.querySelector('.aksi-pilihan');if(aksi)box.insertBefore(d,aksi);else box.append(d);perbaruiBobot();
 }
 function opsi(nilai=[]){
  const box=document.getElementById('daftarPilihan');box.innerHTML='';
