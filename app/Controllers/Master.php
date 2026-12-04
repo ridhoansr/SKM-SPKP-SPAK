@@ -32,7 +32,7 @@ class Master extends BaseController
         if($q!=='') $b->like('m.nama',$q);
         if($st==='0'||$st==='1') $b->where('m.aktif',(int)$st);
         $total=(clone $b)->countAllResults(false);
-        $items=$b->orderBy('m.nama','ASC')->limit($per,($hal-1)*$per)->get()->getResultArray();
+        $items=$b->orderBy('m.id','ASC')->limit($per,($hal-1)*$per)->get()->getResultArray();
         $opsi=[];
         if($jenis==='sektor' && $this->db->tableExists('master_bidang')) $opsi=$this->db->table('master_bidang')->select('id,nama')->where('aktif',1)->orderBy('nama')->get()->getResultArray();
         return $this->berhasil('Data berhasil dimuat.',['items'=>$items,'opsi_bidang'=>$opsi,'halaman'=>$hal,'per_halaman'=>$per,'total'=>$total,'jumlah_halaman'=>max(1,(int)ceil($total/$per))]);
