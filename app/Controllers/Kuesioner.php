@@ -104,7 +104,8 @@ class Kuesioner extends BaseController
         if (!in_array($tipe, ['pilihan', 'teks'], true)) $err['tipe_jawaban'] = 'Jenis jawaban tidak valid.';
         if ($tipe === 'pilihan') {
             $opsi = array_values(array_filter(array_map(static fn($x) => trim((string) $x), $opsi), static fn($x) => $x !== ''));
-            if (count($opsi) !== $this->jenis[$kode]['opsi']) $err['pilihan'] = 'Jumlah pilihan untuk ' . $kode . ' harus tepat ' . $this->jenis[$kode]['opsi'] . '.';
+            if (count($opsi) < 2) $err['pilihan'] = 'Minimal harus ada 2 pilihan jawaban.';
+            if (count($opsi) > 20) $err['pilihan'] = 'Maksimal 20 pilihan jawaban.';
             if (count(array_unique(array_map('mb_strtolower', $opsi))) !== count($opsi)) $err['pilihan'] = 'Pilihan jawaban tidak boleh duplikat.';
         } else {
             $opsi = [];
@@ -211,8 +212,8 @@ class Kuesioner extends BaseController
         $aktif = array_values(array_filter($ps, static fn($p) => (int) $p['aktif'] === 1));
         if (!$aktif) return $this->gagal('Aktifkan minimal satu pertanyaan sebelum menerbitkan.', 422);
         foreach ($aktif as $p) {
-            if ($p['tipe_jawaban'] === 'pilihan' && count($p['pilihan']) !== $this->jenis[$kode]['opsi']) {
-                return $this->gagal($p['kode_pertanyaan'] . ' harus memiliki ' . $this->jenis[$kode]['opsi'] . ' pilihan.', 422);
+            if ($p['tipe_jawaban'] === 'pilihan' && count($p['pilihan']) < 2) {
+                return $this->gagal($p['kode_pertanyaan'] . ' minimal harus memiliki 2 pilihan jawaban.', 422);
             }
         }
 
