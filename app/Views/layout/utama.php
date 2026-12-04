@@ -101,12 +101,12 @@
 
         <div class="app-content">
             <div class="container-fluid">
+                <!-- Notifikasi menjadi bagian app-main, bukan anak langsung app-wrapper. -->
+                <div id="notifikasiLayout" class="alert alert-danger d-none" role="alert"></div>
                 <?= $this->renderSection('konten') ?>
             </div>
         </div>
     </main>
-
-    <div class="container-fluid px-3 pt-2"><div id="notifikasiLayout" class="alert alert-danger d-none" role="alert"></div></div>
 
     <footer class="app-footer">
         <div class="float-end d-none d-sm-inline">SKM · SPKP · SPAK</div>
