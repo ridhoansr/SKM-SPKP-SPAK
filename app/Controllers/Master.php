@@ -27,7 +27,7 @@ class Master extends BaseController
         $hal=max(1,(int)$this->request->getGet('halaman')); $per=10;
         $q=trim((string)$this->request->getGet('q')); $st=(string)$this->request->getGet('status');
         $b=$this->db->table($c['tabel'].' m');
-        if($jenis==='sektor') $b->select('m.id,m.nama,m.aktif,m.id_bidang,b.nama AS nama_bidang')->join('master_bidang b','b.id=m.id_bidang','left');
+        if($jenis==='sektor') $b->select('m.id,m.nama,m.aktif,m.bidang_id AS id_bidang,b.nama AS nama_bidang')->join('master_bidang b','b.id=m.bidang_id','left');
         else $b->select('m.id,m.nama,m.aktif');
         if($q!=='') $b->like('m.nama',$q);
         if($st==='0'||$st==='1') $b->where('m.aktif',(int)$st);
@@ -48,12 +48,12 @@ class Master extends BaseController
             $bidang=(int)$this->request->getPost('id_bidang');
             $aturan['id_bidang']='required|is_natural_no_zero';
             if($bidang<1 || !$this->db->table('master_bidang')->where(['id'=>$bidang,'aktif'=>1])->countAllResults()) return $this->gagal('Pilih Bidang yang aktif.',422,['id_bidang'=>'Bidang wajib dipilih dan harus aktif.']);
-            $data['id_bidang']=$bidang;
+            $data['bidang_id']=$bidang;
         }
         if(!$this->validateData($this->request->getPost(),$aturan)) return $this->gagal('Periksa kembali isian master.',422,$this->validator->getErrors());
         $lama=$id?$this->db->table($t)->where('id',$id)->get()->getRowArray():null;
         if($id && !$lama) return $this->gagal('Data tidak ditemukan.',404);
-        if($this->db->table($t)->where('nama',$nama)->where('id !=',$id)->countAllResults()) return $this->gagal('Nama sudah digunakan.',422,['nama'=>'Nama sudah digunakan.']);
+        if($duplikat=$this->db->table($t)->where('nama',$nama)->where('id !=',$id);\n        if($jenis==='sektor') $duplikat->where('bidang_id',$bidang);\n        $duplikat->countAllResults()) return $this->gagal('Nama sudah digunakan.',422,['nama'=>'Nama sudah digunakan.']);
         $this->db->transBegin();
         try{
             if(!$id){$data['aktif']=1;$this->db->table($t)->insert($data);$id=(int)$this->db->insertID();}
@@ -70,7 +70,7 @@ class Master extends BaseController
         $c=$this->konfig($jenis);if(!$c)return $this->gagal('Jenis master tidak dikenal.',404);
         $t=$c['tabel'];$lama=$this->db->table($t)->where('id',$id)->get()->getRowArray();if(!$lama)return $this->gagal('Data tidak ditemukan.',404);
         $aktif=(int)$lama['aktif']===1?0:1;
-        if($jenis==='bidang' && !$aktif && $this->db->table('master_sektor')->where('id_bidang',$id)->where('aktif',1)->countAllResults())return $this->gagal('Nonaktifkan Sektor terkait terlebih dahulu.',422);
+        if($jenis==='bidang' && !$aktif && $this->db->table('master_sektor')->where('bidang_id',$id)->where('aktif',1)->countAllResults())return $this->gagal('Nonaktifkan Sektor terkait terlebih dahulu.',422);
         $this->db->transBegin();
         try{$this->db->table($t)->where('id',$id)->update(['aktif'=>$aktif]);$baru=$this->db->table($t)->where('id',$id)->get()->getRowArray();
             (new LogAktivitasModel())->catat($aktif?'AKTIFKAN':'NONAKTIFKAN','MASTER_'.strtoupper(str_replace('-','_',$jenis)),$this->ringkas($lama),$this->ringkas($baru));
@@ -85,7 +85,7 @@ class Master extends BaseController
         $refs=$this->db->query("SELECT TABLE_NAME tabel,COLUMN_NAME kolom FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME=? AND REFERENCED_COLUMN_NAME='id'",[$t])->getResultArray();
         $dipakai=[];
         foreach($refs as $r){$n=$this->db->table($r['tabel'])->where($r['kolom'],$id)->countAllResults();if($n)$dipakai[]=$r['tabel'].' ('.$n.')';}
-        if($t==='master_bidang' && $this->db->tableExists('master_sektor')){$n=$this->db->table('master_sektor')->where('id_bidang',$id)->countAllResults();if($n)$dipakai[]='master_sektor ('.$n.')';}
+        if($t==='master_bidang' && $this->db->tableExists('master_sektor')){$n=$this->db->table('master_sektor')->where('bidang_id',$id)->countAllResults();if($n)$dipakai[]='master_sektor ('.$n.')';}
         if($dipakai)return $this->gagal('Data masih direferensikan: '.implode(', ',$dipakai).'. Nonaktifkan agar histori terjaga.',422);
         $this->db->transBegin();
         try{$this->db->table($t)->where('id',$id)->delete();(new LogAktivitasModel())->catat('HAPUS','MASTER_'.strtoupper(str_replace('-','_',$jenis)),$this->ringkas($lama),null);
