@@ -6,10 +6,10 @@
     <meta name="csrf-token" content="<?= csrf_hash() ?>">
     <title><?= esc($judul ?? 'Beranda') ?> | Aplikasi Survei DPMPTSP</title>
 
-    <!-- AdminLTE 4 dan dependensi resmi -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css">
+    <!-- Seluruh aset antarmuka dimuat dari folder lokal public/assets. -->
+    <link rel="stylesheet" href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/overlayscrollbars/css/overlayscrollbars.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/adminlte/css/adminlte.min.css') ?>">
 
     <style>
         /* Penyesuaian sementara; warna dan identitas visual dirapikan pada tahap akhir. */
@@ -114,11 +114,10 @@
     </footer>
 </div>
 
-<!-- Dependensi JavaScript AdminLTE 4 -->
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+<!-- Bootstrap Bundle sudah menyertakan Popper.js. -->
+<script src="<?= base_url('assets/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+<script src="<?= base_url('assets/overlayscrollbars/js/overlayscrollbars.browser.es6.min.js') ?>"></script>
+<script src="<?= base_url('assets/adminlte/js/adminlte.min.js') ?>"></script>
 
 <script>
 document.getElementById('formKeluar')?.addEventListener('submit', async (e) => {
@@ -146,7 +145,9 @@ document.getElementById('formKeluar')?.addEventListener('submit', async (e) => {
         notifikasi.classList.remove('d-none');
     } catch (error) {
         tombol.disabled = false;
-        window.location.assign(<?= json_encode(site_url('masuk')) ?>);
+        const notifikasi = document.getElementById('notifikasiLayout');
+        notifikasi.textContent = 'Terjadi gangguan saat menghubungi server. Silakan coba kembali.';
+        notifikasi.classList.remove('d-none');
     }
 });
 
