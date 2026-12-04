@@ -22,6 +22,17 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('beranda', 'Beranda::index');
     $routes->get('status-sistem', 'Beranda::statusSistem');
 
+    // Modul Kuesioner hanya untuk ADMIN.
+    $routes->group('kuesioner', ['filter' => 'auth:ADMIN'], static function ($routes) {
+        $routes->get('/', 'Kuesioner::index');
+        $routes->get('(:segment)/data', 'Kuesioner::data/$1');
+        $routes->post('(:segment)/versi/buat', 'Kuesioner::buatVersi/$1');
+        $routes->post('pertanyaan/simpan/(:num)', 'Kuesioner::simpanPertanyaan/$1');
+        $routes->post('pertanyaan/hapus/(:num)', 'Kuesioner::hapusPertanyaan/$1');
+        $routes->post('pertanyaan/urutkan/(:num)', 'Kuesioner::urutkan/$1');
+        $routes->post('versi/terbitkan/(:num)', 'Kuesioner::terbitkan/$1');
+    });
+
     // Modul Master hanya untuk ADMIN.
     $routes->group('master', ['filter' => 'auth:ADMIN'], static function ($routes) {
         $routes->get('/', 'Master::index');
