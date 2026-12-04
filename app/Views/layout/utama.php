@@ -106,6 +106,8 @@
         </div>
     </main>
 
+    <div class="container-fluid px-3 pt-2"><div id="notifikasiLayout" class="alert alert-danger d-none" role="alert"></div></div>
+
     <footer class="app-footer">
         <div class="float-end d-none d-sm-inline">SKM · SPKP · SPAK</div>
         <strong>Aplikasi Survei DPMPTSP</strong>
@@ -139,7 +141,9 @@ document.getElementById('formKeluar')?.addEventListener('submit', async (e) => {
         }
 
         tombol.disabled = false;
-        window.alert(hasil.pesan || 'Tidak dapat keluar dari aplikasi.');
+        const notifikasi = document.getElementById('notifikasiLayout');
+        notifikasi.textContent = hasil.pesan || 'Tidak dapat keluar dari aplikasi.';
+        notifikasi.classList.remove('d-none');
     } catch (error) {
         tombol.disabled = false;
         window.location.assign(<?= json_encode(site_url('masuk')) ?>);
