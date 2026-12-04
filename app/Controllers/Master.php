@@ -53,7 +53,7 @@ class Master extends BaseController
         if(!$this->validateData($this->request->getPost(),$aturan)) return $this->gagal('Periksa kembali isian master.',422,$this->validator->getErrors());
         $lama=$id?$this->db->table($t)->where('id',$id)->get()->getRowArray():null;
         if($id && !$lama) return $this->gagal('Data tidak ditemukan.',404);
-        if($duplikat=$this->db->table($t)->where('nama',$nama)->where('id !=',$id);\n        if($jenis==='sektor') $duplikat->where('bidang_id',$bidang);\n        $duplikat->countAllResults()) return $this->gagal('Nama sudah digunakan.',422,['nama'=>'Nama sudah digunakan.']);
+        $duplikat=$this->db->table($t)->where('nama',$nama)->where('id !=',$id);\n        if($jenis==='sektor') $duplikat->where('bidang_id',$bidang);\n        if($duplikat->countAllResults()) return $this->gagal('Nama sudah digunakan.',422,['nama'=>'Nama sudah digunakan.']);
         $this->db->transBegin();
         try{
             if(!$id){$data['aktif']=1;$this->db->table($t)->insert($data);$id=(int)$this->db->insertID();}
@@ -93,7 +93,7 @@ class Master extends BaseController
         }catch(Throwable $e){$this->db->transRollback();log_message('error','Hapus master: '.$e->getMessage());return $this->gagal('Data tidak dapat dihapus.',500);}
     }
     private function konfig(string $jenis):?array{return $this->master[$jenis]??null;}
-    private function ringkas(?array $a):?array{if($a===null)return null;unset($a['created_at'],$a['updated_at']);return $a;}
+    private function ringkas(?array $a):?array{if($a===null)return null;unset($a['created_at'],$a['updated_at'],$a['dibuat_pada'],$a['diperbarui_pada']);return $a;}
     private function berhasil(string $pesan,array $data=[]){$data['csrf']=csrf_hash();return $this->response->setJSON(['status'=>true,'pesan'=>$pesan,'data'=>$data,'validasi'=>null]);}
     private function gagal(string $pesan,int $kode=400,?array $validasi=null){return $this->response->setStatusCode($kode)->setJSON(['status'=>false,'pesan'=>$pesan,'data'=>['csrf'=>csrf_hash()],'validasi'=>$validasi]);}
 }
