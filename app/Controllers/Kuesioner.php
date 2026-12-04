@@ -31,14 +31,14 @@ class Kuesioner extends BaseController
         $judul=trim((string)$this->request->getPost('judul'));if($judul==='')$judul='Kuesioner '.$kode;
         if(mb_strlen($judul)>150)return $this->gagal('Judul maksimal 150 karakter.',422);
         $last=$this->m->versiTerakhir((int)$jenis['jenis_survei_id']);$nomor=$this->m->nomorVersiBerikutnya((int)$jenis['jenis_survei_id']);
-        $this->m->db->transBegin();
+        $this->m->koneksi()->transBegin();
         try{
             $id=$this->m->buatVersi(['jenis_survei_id'=>$jenis['jenis_survei_id'],'nomor_versi'=>$nomor,'judul'=>$judul,'status'=>'draft','tanggal_berlaku'=>null,'dibuat_oleh'=>session()->get('pengguna_id'),'dibuat_pada'=>date('Y-m-d H:i:s')]);
             if($last)$this->m->salinPertanyaan((int)$last['versi_instrumen_id'],$id);
             (new LogAktivitasModel())->catat('BUAT_VERSI','KUESIONER_'.$kode,null,['versi_instrumen_id'=>$id,'nomor_versi'=>$nomor]);
-            if(!$this->m->db->transStatus())throw new \RuntimeException('Transaksi gagal.');
-            $this->m->db->transCommit();return $this->ok('Draft versi '.$nomor.' berhasil dibuat.',['versi_instrumen_id'=>$id]);
-        }catch(Throwable $e){$this->m->db->transRollback();log_message('error','Buat versi Kuesioner: '.$e->getMessage());return $this->gagal('Gagal membuat versi Kuesioner.',500);}
+            if(!$this->m->koneksi()->transStatus())throw new \RuntimeException('Transaksi gagal.');
+            $this->m->koneksi()->transCommit();return $this->ok('Draft versi '.$nomor.' berhasil dibuat.',['versi_instrumen_id'=>$id]);
+        }catch(Throwable $e){$this->m->koneksi()->transRollback();log_message('error','Buat versi Kuesioner: '.$e->getMessage());return $this->gagal('Gagal membuat versi Kuesioner.',500);}
     }
 
     public function simpanPertanyaan(int $versiId)
@@ -62,16 +62,16 @@ class Kuesioner extends BaseController
         $lama=$id?$this->m->pertanyaanById($id,$versiId):null;if($id&&!$lama)return $this->gagal('Pertanyaan tidak ditemukan.',404);
         $urutan=$lama?(int)$lama['urutan']:$this->m->urutanBerikutnya($versiId);
         $data=['versi_instrumen_id'=>$versiId,'kode_pertanyaan'=>$kodeP!==''?$kodeP:'Q'.str_pad((string)$urutan,2,'0',STR_PAD_LEFT),'teks_pertanyaan'=>$teks,'tipe_jawaban'=>$tipe,'urutan'=>$urutan,'wajib'=>$wajib,'aktif'=>$aktif];
-        $this->m->db->transBegin();
+        $this->m->koneksi()->transBegin();
         try{
             if($id)$this->m->ubahPertanyaan($id,$data);else $id=$this->m->buatPertanyaan($data);
             $this->m->hapusPilihanPertanyaan($id);
             foreach($opsi as $i=>$label)$this->m->buatPilihan(['pertanyaan_id'=>$id,'teks_pilihan'=>$label,'bobot'=>$i+1,'urutan'=>$i+1,'aktif'=>1]);
             $baru=$this->m->pertanyaanById($id,$versiId);
             (new LogAktivitasModel())->catat($lama?'UBAH_PERTANYAAN':'TAMBAH_PERTANYAAN','KUESIONER_'.$kode,$lama,$baru);
-            if(!$this->m->db->transStatus())throw new \RuntimeException('Transaksi gagal.');
-            $this->m->db->transCommit();return $this->ok('Pertanyaan berhasil disimpan.');
-        }catch(Throwable $e){$this->m->db->transRollback();log_message('error','Simpan pertanyaan: '.$e->getMessage());return $this->gagal('Pertanyaan gagal disimpan. Periksa log aplikasi.',500);}
+            if(!$this->m->koneksi()->transStatus())throw new \RuntimeException('Transaksi gagal.');
+            $this->m->koneksi()->transCommit();return $this->ok('Pertanyaan berhasil disimpan.');
+        }catch(Throwable $e){$this->m->koneksi()->transRollback();log_message('error','Simpan pertanyaan: '.$e->getMessage());return $this->gagal('Pertanyaan gagal disimpan. Periksa log aplikasi.',500);}
     }
 
     public function hapusPertanyaan(int $id)
@@ -79,17 +79,17 @@ class Kuesioner extends BaseController
         $p=$this->m->pertanyaanById($id);if(!$p)return $this->gagal('Pertanyaan tidak ditemukan.',404);
         $v=$this->m->versiById((int)$p['versi_instrumen_id']);if(!$v||$v['status']!=='draft')return $this->gagal('Hanya pertanyaan pada draft yang dapat dihapus.',422);
         if($this->m->pertanyaanSudahDipakai($id))return $this->gagal('Pertanyaan sudah memiliki jawaban. Histori dilindungi.',422);
-        $this->m->db->transBegin();
-        try{$this->m->hapusPilihanPertanyaan($id);$this->m->hapusPertanyaan($id);(new LogAktivitasModel())->catat('HAPUS_PERTANYAAN','KUESIONER',$p,null);if(!$this->m->db->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->db->transCommit();return $this->ok('Pertanyaan dihapus.');}
-        catch(Throwable $e){$this->m->db->transRollback();log_message('error','Hapus pertanyaan: '.$e->getMessage());return $this->gagal('Pertanyaan gagal dihapus.',500);}
+        $this->m->koneksi()->transBegin();
+        try{$this->m->hapusPilihanPertanyaan($id);$this->m->hapusPertanyaan($id);(new LogAktivitasModel())->catat('HAPUS_PERTANYAAN','KUESIONER',$p,null);if(!$this->m->koneksi()->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->koneksi()->transCommit();return $this->ok('Pertanyaan dihapus.');}
+        catch(Throwable $e){$this->m->koneksi()->transRollback();log_message('error','Hapus pertanyaan: '.$e->getMessage());return $this->gagal('Pertanyaan gagal dihapus.',500);}
     }
 
     public function urutkan(int $versiId)
     {
         $v=$this->m->versiById($versiId);if(!$v||$v['status']!=='draft')return $this->gagal('Hanya draft yang dapat diurutkan.',422);
         $ids=$this->request->getPost('urutan');if(is_string($ids))$ids=json_decode($ids,true);if(!is_array($ids))return $this->gagal('Urutan tidak valid.',422);
-        $this->m->db->transBegin();try{foreach(array_values($ids) as $i=>$id){if(!$this->m->pertanyaanById((int)$id,$versiId))throw new \RuntimeException('Pertanyaan tidak sesuai versi.');$this->m->aturUrutan((int)$id,$i+1);}if(!$this->m->db->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->db->transCommit();return $this->ok('Urutan diperbarui.');}
-        catch(Throwable $e){$this->m->db->transRollback();return $this->gagal('Urutan gagal diperbarui.',422);}
+        $this->m->koneksi()->transBegin();try{foreach(array_values($ids) as $i=>$id){if(!$this->m->pertanyaanById((int)$id,$versiId))throw new \RuntimeException('Pertanyaan tidak sesuai versi.');$this->m->aturUrutan((int)$id,$i+1);}if(!$this->m->koneksi()->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->koneksi()->transCommit();return $this->ok('Urutan diperbarui.');}
+        catch(Throwable $e){$this->m->koneksi()->transRollback();return $this->gagal('Urutan gagal diperbarui.',422);}
     }
 
     public function terbitkan(int $versiId)
@@ -98,8 +98,8 @@ class Kuesioner extends BaseController
         $j=$this->m->jenisById((int)$v['jenis_survei_id']);$kode=strtoupper((string)($j['kode']??''));if(!isset($this->jenis[$kode]))return $this->gagal('Jenis survei tidak valid.',422);
         $ps=$this->m->daftarPertanyaan($versiId);if(!$ps)return $this->gagal('Tambahkan minimal satu pertanyaan.',422);
         foreach($ps as $p)if((int)$p['aktif']===1&&$p['tipe_jawaban']==='pilihan'&&count($p['pilihan'])!==$this->jenis[$kode]['opsi'])return $this->gagal($p['kode_pertanyaan'].' harus memiliki '.$this->jenis[$kode]['opsi'].' pilihan.',422);
-        $this->m->db->transBegin();try{$this->m->arsipkanVersiAktif((int)$v['jenis_survei_id']);$this->m->ubahVersi($versiId,['status'=>'aktif','tanggal_berlaku'=>date('Y-m-d')]);(new LogAktivitasModel())->catat('TERBITKAN_KUESIONER','KUESIONER_'.$kode,$v,['versi_instrumen_id'=>$versiId,'status'=>'aktif']);if(!$this->m->db->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->db->transCommit();return $this->ok('Kuesioner berhasil diterbitkan.');}
-        catch(Throwable $e){$this->m->db->transRollback();log_message('error','Terbitkan Kuesioner: '.$e->getMessage());return $this->gagal('Kuesioner gagal diterbitkan.',500);}
+        $this->m->koneksi()->transBegin();try{$this->m->arsipkanVersiAktif((int)$v['jenis_survei_id']);$this->m->ubahVersi($versiId,['status'=>'aktif','tanggal_berlaku'=>date('Y-m-d')]);(new LogAktivitasModel())->catat('TERBITKAN_KUESIONER','KUESIONER_'.$kode,$v,['versi_instrumen_id'=>$versiId,'status'=>'aktif']);if(!$this->m->koneksi()->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->koneksi()->transCommit();return $this->ok('Kuesioner berhasil diterbitkan.');}
+        catch(Throwable $e){$this->m->koneksi()->transRollback();log_message('error','Terbitkan Kuesioner: '.$e->getMessage());return $this->gagal('Kuesioner gagal diterbitkan.',500);}
     }
 
     private function ok(string $pesan,array $data=[]){$data['csrf']=csrf_hash();return $this->response->setJSON(['status'=>true,'pesan'=>$pesan,'data'=>$data,'validasi'=>null]);}
