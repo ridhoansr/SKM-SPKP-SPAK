@@ -53,7 +53,8 @@ class Master extends BaseController
         if(!$this->validateData($this->request->getPost(),$aturan)) return $this->gagal('Periksa kembali isian master.',422,$this->validator->getErrors());
         $lama=$id?$this->db->table($t)->where('id',$id)->get()->getRowArray():null;
         if($id && !$lama) return $this->gagal('Data tidak ditemukan.',404);
-        $duplikat=$this->db->table($t)->where('nama',$nama)->where('id !=',$id);\n        if($jenis==='sektor') $duplikat->where('bidang_id',$bidang);\n        if($duplikat->countAllResults()) return $this->gagal('Nama sudah digunakan.',422,['nama'=>'Nama sudah digunakan.']);
+        $duplikat=$this->db->table($t)->where('nama',$nama)->where('id !=',$id);
+        if($jenis==='sektor') $duplikat->where('bidang_id',$bidang);\n        if($duplikat->countAllResults()) return $this->gagal('Nama sudah digunakan.',422,['nama'=>'Nama sudah digunakan.']);
         $this->db->transBegin();
         try{
             if(!$id){$data['aktif']=1;$this->db->table($t)->insert($data);$id=(int)$this->db->insertID();}
