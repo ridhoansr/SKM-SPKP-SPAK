@@ -21,4 +21,13 @@ $routes->post('keluar', 'Auth::keluar', ['filter' => 'auth']);
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('beranda', 'Beranda::index');
     $routes->get('status-sistem', 'Beranda::statusSistem');
+
+    // Modul administrasi pengguna hanya untuk ADMIN.
+    $routes->group('pengguna', ['filter' => 'auth:ADMIN'], static function ($routes) {
+        $routes->get('/', 'Pengguna::index');
+        $routes->get('daftar', 'Pengguna::daftar');
+        $routes->post('simpan', 'Pengguna::simpan');
+        $routes->post('status/(:num)', 'Pengguna::ubahStatus/$1');
+        $routes->post('hapus/(:num)', 'Pengguna::hapus/$1');
+    });
 });
