@@ -1,40 +1,167 @@
 <!doctype html>
 <html lang="id">
 <head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
     <title><?= esc($judul ?? 'Beranda') ?> | Aplikasi Survei DPMPTSP</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" rel="stylesheet">
+
+    <!-- AdminLTE 4 dan dependensi resmi -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/styles/overlayscrollbars.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/css/adminlte.min.css">
+
     <style>
-        body{background:#f2f6fb}.app-header{background:#fff;border-bottom:1px solid #e5edf5}.app-sidebar{background:linear-gradient(180deg,#0b1730,#102b49);min-height:calc(100vh - 56px);color:#dcecff}.app-sidebar .nav-link{color:#c7d7e9;border-radius:9px;margin:3px 10px}.app-sidebar .nav-link.active,.app-sidebar .nav-link:hover{background:#123e5c;color:#fff}.content-wrapper{min-height:calc(100vh - 56px);background:#f2f6fb}
+        /* Penyesuaian sementara; warna dan identitas visual dirapikan pada tahap akhir. */
+        .app-sidebar { background: #102b49; }
+        .sidebar-brand .brand-link { color: #fff; }
+        .app-content { min-height: calc(100vh - 150px); }
     </style>
+    <?= $this->renderSection('css') ?>
 </head>
-<body>
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 <div class="app-wrapper">
-    <nav class="app-header navbar navbar-expand bg-white px-3 shadow-sm">
-        <a class="navbar-brand fw-bold text-primary" href="<?= site_url('beranda') ?>">SURVEI DPMPTSP</a>
-        <div class="ms-auto d-flex align-items-center gap-3">
-            <span class="small text-secondary d-none d-sm-inline"><?= esc(session()->get('nama')) ?> · <?= esc(session()->get('role')) ?></span>
-            <form method="post" action="<?= site_url('keluar') ?>" id="formKeluar">
-                <?= csrf_field() ?>
-                <button class="btn btn-outline-secondary btn-sm" type="submit">Keluar</button>
-            </form>
+
+    <!-- Navbar utama -->
+    <nav class="app-header navbar navbar-expand bg-body">
+        <div class="container-fluid">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Buka atau tutup menu">
+                        <i class="bi bi-list"></i>
+                    </a>
+                </li>
+                <li class="nav-item d-none d-md-block">
+                    <a href="<?= site_url('/') ?>" class="nav-link">Lihat Dashboard Publik</a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav ms-auto align-items-center">
+                <li class="nav-item d-none d-sm-block me-3">
+                    <span class="small text-secondary">
+                        <?= esc(session()->get('nama')) ?> · <?= esc(session()->get('role')) ?>
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <form method="post" action="<?= site_url('keluar') ?>" id="formKeluar">
+                        <?= csrf_field() ?>
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">
+                            <i class="bi bi-box-arrow-right me-1"></i> Keluar
+                        </button>
+                    </form>
+                </li>
+            </ul>
         </div>
     </nav>
-    <div class="d-flex">
-        <aside class="app-sidebar py-3" style="width:245px;flex:0 0 245px">
-            <div class="px-3 mb-3 small text-uppercase opacity-50">Menu utama</div>
-            <nav class="nav flex-column"><a class="nav-link active" href="<?= site_url('beranda') ?>">▦ &nbsp; Beranda</a></nav>
-            <div class="px-3 mt-4 small opacity-50">Modul survei ditambahkan bertahap</div>
-        </aside>
-        <main class="content-wrapper flex-grow-1 p-3 p-lg-4" style="min-width:0">
-            <?= $this->renderSection('konten') ?>
-        </main>
-    </div>
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar shadow" data-bs-theme="dark">
+        <div class="sidebar-brand">
+            <a href="<?= site_url('beranda') ?>" class="brand-link">
+                <span class="brand-text fw-light">SURVEI DPMPTSP</span>
+            </a>
+        </div>
+
+        <div class="sidebar-wrapper">
+            <nav class="mt-2" aria-label="Navigasi utama">
+                <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+                    <li class="nav-item">
+                        <a href="<?= site_url('beranda') ?>" class="nav-link active">
+                            <i class="nav-icon bi bi-speedometer2"></i>
+                            <p>Beranda</p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="px-3 mt-3 small text-white-50">
+                Modul SKM, SPKP, dan SPAK akan ditambahkan bertahap.
+            </div>
+        </div>
+    </aside>
+
+    <!-- Konten halaman -->
+    <main class="app-main">
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <h3 class="mb-0"><?= esc($judul ?? 'Beranda') ?></h3>
+                    </div>
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end mb-0">
+                            <li class="breadcrumb-item"><a href="<?= site_url('beranda') ?>">Beranda</a></li>
+                            <?php if (($judul ?? 'Beranda') !== 'Beranda'): ?>
+                                <li class="breadcrumb-item active"><?= esc($judul) ?></li>
+                            <?php endif; ?>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+                <?= $this->renderSection('konten') ?>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="float-end d-none d-sm-inline">SKM · SPKP · SPAK</div>
+        <strong>Aplikasi Survei DPMPTSP</strong>
+    </footer>
 </div>
+
+<!-- Dependensi JavaScript AdminLTE 4 -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.17.1/browser/overlayscrollbars.browser.es6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.4/dist/js/adminlte.min.js"></script>
+
 <script>
-document.getElementById('formKeluar').addEventListener('submit',async(e)=>{e.preventDefault();const form=e.currentTarget;try{const r=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});const j=await r.json();if(j.status)location.href=j.data.redirect;}catch(err){location.href=<?= json_encode(site_url('masuk')) ?>;}});
-fetch(<?= json_encode(site_url('status-sistem')) ?>,{headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}}).then(r=>r.json()).then(j=>{const el=document.getElementById('statusDb');el.textContent=`Survei: ${j.data.survei?'Terhubung':'Terputus'} · SIMAPAN: ${j.data.simapan?'Terhubung':'Belum dikonfigurasi'}`;}).catch(()=>{document.getElementById('statusDb').textContent='Status belum dapat diperiksa';});
+document.getElementById('formKeluar')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const tombol = form.querySelector('button[type="submit"]');
+    tombol.disabled = true;
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+        });
+        const hasil = await response.json();
+
+        if (response.ok && hasil.status) {
+            window.location.assign(hasil.data.redirect);
+            return;
+        }
+
+        tombol.disabled = false;
+        window.alert(hasil.pesan || 'Tidak dapat keluar dari aplikasi.');
+    } catch (error) {
+        tombol.disabled = false;
+        window.location.assign(<?= json_encode(site_url('masuk')) ?>);
+    }
+});
+
+// Pemeriksaan koneksi hanya dijalankan pada halaman yang memiliki elemen statusDb.
+const elemenStatusDb = document.getElementById('statusDb');
+if (elemenStatusDb) {
+    fetch(<?= json_encode(site_url('status-sistem')) ?>, {
+        headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(hasil => {
+        elemenStatusDb.textContent =
+            `Survei: ${hasil.data.survei ? 'Terhubung' : 'Terputus'} · SIMAPAN: ${hasil.data.simapan ? 'Terhubung' : 'Belum dikonfigurasi'}`;
+    })
+    .catch(() => {
+        elemenStatusDb.textContent = 'Status belum dapat diperiksa';
+    });
+}
 </script>
+<?= $this->renderSection('js') ?>
 </body>
 </html>
