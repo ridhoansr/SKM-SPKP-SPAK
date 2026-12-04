@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,14 +12,19 @@
     <link rel="stylesheet" href="<?= base_url('assets/adminlte/css/adminlte.min.css') ?>">
 
     <style>
-        /* Penyesuaian sementara; warna dan identitas visual dirapikan pada tahap akhir. */
+        /* Tema terang untuk area kerja, dengan sidebar navy sebagai identitas aplikasi. */
+        html, body { color-scheme: light; }
+        body { background-color: #f4f7fb; color: #263445; }
         .app-sidebar { background: #102b49; }
         .sidebar-brand .brand-link { color: #fff; }
+        .app-header { background-color: #fff !important; }
+        .app-main { background-color: #f4f7fb; }
         .app-content { min-height: calc(100vh - 150px); }
+        .app-content .card { background-color: #fff; color: #263445; }
     </style>
     <?= $this->renderSection('css') ?>
 </head>
-<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary" data-bs-theme="light">
 <div class="app-wrapper">
 
     <!-- Navbar utama -->
