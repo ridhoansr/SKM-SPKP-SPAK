@@ -141,13 +141,8 @@ $segmenAktif = service('uri')->getSegment(1);
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
-                                        <i class="nav-icon bi bi-circle"></i><p>Master Bidang dan Sektor</p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
-                                        <i class="nav-icon bi bi-circle"></i><p>Master Data</p>
+                                    <a href="<?= site_url('master') ?>" class="nav-link <?= $segmenAktif === 'master' ? 'active' : '' ?>">
+                                        <i class="nav-icon bi bi-database"></i><p>Master Data</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
