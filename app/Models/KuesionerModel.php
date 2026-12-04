@@ -20,7 +20,7 @@ class KuesionerModel extends Model
     public function pertanyaanById(int $id,?int $versi=null):?array{$b=$this->db->table('pertanyaan')->where('pertanyaan_id',$id);if($versi!==null)$b->where('versi_instrumen_id',$versi);$p=$b->get()->getRowArray();if($p)$p['pilihan']=$this->db->table('pilihan_jawaban')->where('pertanyaan_id',$id)->orderBy('urutan')->get()->getResultArray();return $p;}
     public function buatPertanyaan(array $d):int{$this->db->table('pertanyaan')->insert($d);return (int)$this->db->insertID();}
     public function ubahPertanyaan(int $id,array $d):void{unset($d['versi_instrumen_id']);$this->db->table('pertanyaan')->where('pertanyaan_id',$id)->update($d);}
-    public function urutanBerikutnya(int $id):int{return (int)$this->db->table('pertanyaan')->where('versi_instrumen_id',$id)->countAllResults()+1;}
+    public function urutanBerikutnya(int $id):int{$r=$this->db->table('pertanyaan')->selectMax('urutan')->where('versi_instrumen_id',$id)->get()->getRowArray();return (int)($r['urutan']??0)+1;}
     public function aturUrutan(int $id,int $urutan):void{$this->db->table('pertanyaan')->where('pertanyaan_id',$id)->update(['urutan'=>$urutan]);}
     public function hapusPilihanPertanyaan(int $id):void{$this->db->table('pilihan_jawaban')->where('pertanyaan_id',$id)->delete();}
     public function buatPilihan(array $d):void{$this->db->table('pilihan_jawaban')->insert($d);}
