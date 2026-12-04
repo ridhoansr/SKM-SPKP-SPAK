@@ -6,7 +6,8 @@ use CodeIgniter\Model;
 class KuesionerModel extends Model
 {
     protected $table='jenis_survei'; protected $primaryKey='jenis_survei_id'; protected $returnType='array'; protected $allowedFields=['kode','nama','aktif','urutan']; protected $useTimestamps=false;
-    public function koneksi(){return $this->db;}\n    public function jenisByKode(string $kode):?array{return $this->db->table('jenis_survei')->where('kode',$kode)->get()->getRowArray();}
+    public function koneksi(){return $this->db;}
+    public function jenisByKode(string $kode):?array{return $this->db->table('jenis_survei')->where('kode',$kode)->get()->getRowArray();}
     public function jenisById(int $id):?array{return $this->db->table('jenis_survei')->where('jenis_survei_id',$id)->get()->getRowArray();}
     public function daftarVersi(int $id):array{return $this->db->table('versi_instrumen')->where('jenis_survei_id',$id)->orderBy('versi_instrumen_id','DESC')->get()->getResultArray();}
     public function versiTerakhir(int $id):?array{return $this->db->table('versi_instrumen')->where('jenis_survei_id',$id)->orderBy('versi_instrumen_id','DESC')->get()->getRowArray();}
