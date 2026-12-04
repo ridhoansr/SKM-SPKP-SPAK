@@ -136,8 +136,8 @@ $segmenAktif = service('uri')->getSegment(1);
                             </a>
                             <ul class="nav nav-treeview">
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
-                                        <i class="nav-icon bi bi-circle"></i><p>Instrumen dan Pertanyaan</p>
+                                    <a href="<?= site_url('kuesioner') ?>" class="nav-link <?= $segmenAktif === 'kuesioner' ? 'active' : '' ?>">
+                                        <i class="nav-icon bi bi-ui-checks-grid"></i><p>Kuesioner</p>
                                     </a>
                                 </li>
                                 <li class="nav-item">
