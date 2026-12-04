@@ -97,7 +97,9 @@ class Kuesioner extends BaseController
         $v=$this->m->versiById($versiId);if(!$v)return $this->gagal('Versi tidak ditemukan.',404);if($v['status']!=='draft')return $this->gagal('Hanya draft yang dapat diterbitkan.',422);
         $j=$this->m->jenisById((int)$v['jenis_survei_id']);$kode=strtoupper((string)($j['kode']??''));if(!isset($this->jenis[$kode]))return $this->gagal('Jenis survei tidak valid.',422);
         $ps=$this->m->daftarPertanyaan($versiId);if(!$ps)return $this->gagal('Tambahkan minimal satu pertanyaan.',422);
-        foreach($ps as $p)if((int)$p['aktif']===1&&$p['tipe_jawaban']==='pilihan'&&count($p['pilihan'])!==$this->jenis[$kode]['opsi'])return $this->gagal($p['kode_pertanyaan'].' harus memiliki '.$this->jenis[$kode]['opsi'].' pilihan.',422);
+        $aktif=array_values(array_filter($ps,static fn($p)=>(int)$p['aktif']===1));
+        if(!$aktif)return $this->gagal('Aktifkan minimal satu pertanyaan sebelum menerbitkan.',422);
+        foreach($aktif as $p)if($p['tipe_jawaban']==='pilihan'&&count($p['pilihan'])!==$this->jenis[$kode]['opsi'])return $this->gagal($p['kode_pertanyaan'].' harus memiliki '.$this->jenis[$kode]['opsi'].' pilihan.',422);
         $this->m->koneksi()->transBegin();try{$this->m->arsipkanVersiAktif((int)$v['jenis_survei_id']);$this->m->ubahVersi($versiId,['status'=>'aktif','tanggal_berlaku'=>date('Y-m-d')]);(new LogAktivitasModel())->catat('TERBITKAN_KUESIONER','KUESIONER_'.$kode,$v,['versi_instrumen_id'=>$versiId,'status'=>'aktif']);if(!$this->m->koneksi()->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->m->koneksi()->transCommit();return $this->ok('Kuesioner berhasil diterbitkan.');}
         catch(Throwable $e){$this->m->koneksi()->transRollback();log_message('error','Terbitkan Kuesioner: '.$e->getMessage());return $this->gagal('Kuesioner gagal diterbitkan.',500);}
     }
