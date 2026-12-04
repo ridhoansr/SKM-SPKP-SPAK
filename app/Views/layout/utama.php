@@ -1,3 +1,8 @@
+<?php
+$rolePengguna = strtoupper((string) session()->get('role'));
+$aksesAdmin = $rolePengguna === 'ADMIN';
+$segmenAktif = service('uri')->getSegment(1);
+?>
 <!doctype html>
 <html lang="id" data-bs-theme="light">
 <head>
@@ -21,6 +26,9 @@
         .app-main { background-color: #f4f7fb; }
         .app-content { min-height: calc(100vh - 150px); }
         .app-content .card { background-color: #fff; color: #263445; }
+        .app-sidebar .nav-link.disabled { color: rgba(255,255,255,.42); cursor: not-allowed; }
+        .app-sidebar .nav-header { color: rgba(255,255,255,.52); font-size: .7rem; letter-spacing: .08em; }
+        .app-sidebar .nav-treeview { padding-left: .65rem; }
     </style>
     <?= $this->renderSection('css') ?>
 </head>
@@ -44,7 +52,7 @@
             <ul class="navbar-nav ms-auto align-items-center">
                 <li class="nav-item d-none d-sm-block me-3">
                     <span class="small text-secondary">
-                        <?= esc(session()->get('nama')) ?> · <?= esc(session()->get('role')) ?>
+                        <?= esc(session()->get('nama')) ?> · <?= esc($rolePengguna) ?>
                     </span>
                 </li>
                 <li class="nav-item">
@@ -59,7 +67,7 @@
         </div>
     </nav>
 
-    <!-- Sidebar -->
+    <!-- Sidebar navigasi berdasarkan role -->
     <aside class="app-sidebar shadow" data-bs-theme="dark">
         <div class="sidebar-brand">
             <a href="<?= site_url('beranda') ?>" class="brand-link">
@@ -71,15 +79,99 @@
             <nav class="mt-2" aria-label="Navigasi utama">
                 <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
                     <li class="nav-item">
-                        <a href="<?= site_url('beranda') ?>" class="nav-link active">
+                        <a href="<?= site_url('beranda') ?>" class="nav-link <?= $segmenAktif === 'beranda' ? 'active' : '' ?>">
                             <i class="nav-icon bi bi-speedometer2"></i>
                             <p>Beranda</p>
                         </a>
                     </li>
+
+                    <li class="nav-header">PENGELOLAAN SURVEI</li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                            <i class="nav-icon bi bi-people"></i><p>Data Responden</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                            <i class="nav-icon bi bi-clipboard-data"></i><p>Data Pengisian</p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-lte-toggle="treeview" role="button" aria-expanded="false">
+                            <i class="nav-icon bi bi-ui-checks"></i>
+                            <p>Survei <i class="nav-arrow bi bi-chevron-right"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul SKM belum tersedia">
+                                    <i class="nav-icon bi bi-circle"></i><p>SKM</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul SPKP belum tersedia">
+                                    <i class="nav-icon bi bi-circle"></i><p>SPKP</p>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul SPAK belum tersedia">
+                                    <i class="nav-icon bi bi-circle"></i><p>SPAK</p>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                            <i class="nav-icon bi bi-bar-chart-line"></i><p>Laporan</p>
+                        </a>
+                    </li>
+
+                    <?php if ($aksesAdmin): ?>
+                        <li class="nav-header">ADMINISTRASI</li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-lte-toggle="treeview" role="button" aria-expanded="false">
+                                <i class="nav-icon bi bi-gear"></i>
+                                <p>Pengaturan <i class="nav-arrow bi bi-chevron-right"></i></p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                                        <i class="nav-icon bi bi-circle"></i><p>Instrumen dan Pertanyaan</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                                        <i class="nav-icon bi bi-circle"></i><p>Master Bidang dan Sektor</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                                        <i class="nav-icon bi bi-circle"></i><p>Master Data</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                                        <i class="nav-icon bi bi-circle"></i><p>Disclaimer</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                                <i class="nav-icon bi bi-person-gear"></i><p>Pengguna</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
+                                <i class="nav-icon bi bi-clock-history"></i><p>Log Aktivitas</p>
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </nav>
             <div class="px-3 mt-3 small text-white-50">
-                Modul SKM, SPKP, dan SPAK akan ditambahkan bertahap.
+                Hak akses: <?= esc($rolePengguna) ?>
             </div>
         </div>
     </aside>
