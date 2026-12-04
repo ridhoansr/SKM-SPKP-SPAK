@@ -22,7 +22,16 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('beranda', 'Beranda::index');
     $routes->get('status-sistem', 'Beranda::statusSistem');
 
-    // Modul Master hanya untuk ADMIN.\n    $routes->group('master', ['filter' => 'auth:ADMIN'], static function ($routes) {\n        $routes->get('/', 'Master::index');\n        $routes->get('(:segment)/daftar', 'Master::daftar/$1');\n        $routes->post('(:segment)/simpan', 'Master::simpan/$1');\n        $routes->post('(:segment)/status/(:num)', 'Master::ubahStatus/$1/$2');\n        $routes->post('(:segment)/hapus/(:num)', 'Master::hapus/$1/$2');\n    });\n\n    // Modul administrasi pengguna hanya untuk ADMIN.
+    // Modul Master hanya untuk ADMIN.
+    $routes->group('master', ['filter' => 'auth:ADMIN'], static function ($routes) {
+        $routes->get('/', 'Master::index');
+        $routes->get('(:segment)/daftar', 'Master::daftar/$1');
+        $routes->post('(:segment)/simpan', 'Master::simpan/$1');
+        $routes->post('(:segment)/status/(:num)', 'Master::ubahStatus/$1/$2');
+        $routes->post('(:segment)/hapus/(:num)', 'Master::hapus/$1/$2');
+    });
+
+    // Modul administrasi pengguna hanya untuk ADMIN.
     $routes->group('pengguna', ['filter' => 'auth:ADMIN'], static function ($routes) {
         $routes->get('/', 'Pengguna::index');
         $routes->get('daftar', 'Pengguna::daftar');
