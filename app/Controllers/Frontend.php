@@ -112,6 +112,7 @@ class Frontend extends BaseController
         $db = $dbModel->koneksi();
         $dbSimapan = new SimapanPemohonModel();
 
+        $transaksiMulai = false;
         try {
             // Selalu verifikasi ulang di server; jangan percaya nilai otomatis dari browser.
             $permohonan = $dbSimapan->cariBerdasarkanResi($resi);
@@ -167,6 +168,7 @@ class Frontend extends BaseController
             }
 
             $db->transBegin();
+            $transaksiMulai = true;
             $responden = $db->table('responden')->where('nomor_resi', $resi)->get()->getRowArray();
             if (!$responden) {
                 $db->table('responden')->insert([
@@ -232,7 +234,7 @@ class Frontend extends BaseController
             return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Identitas dan pilihan survei berhasil disimpan. Tahap pengisian pertanyaan akan dilanjutkan melalui halaman pengisian.']);
         } catch (Throwable $e) {
-            if ($db->transStatus() !== false) $db->transRollback();
+            if ($transaksiMulai) $db->transRollback();
             log_message('error', 'Simpan identitas responden publik: ' . $e->getMessage());
             $pesan = str_contains($e->getMessage(), 'sudah pernah dimulai') || str_contains($e->getMessage(), 'diarsipkan')
                 ? $e->getMessage()
