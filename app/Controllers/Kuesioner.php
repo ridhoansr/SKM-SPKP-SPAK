@@ -198,6 +198,59 @@ class Kuesioner extends BaseController
         }
     }
 
+    /**
+     * Membatalkan publikasi versi aktif hanya jika belum ada jawaban responden.
+     * Versi dipertahankan sebagai NONAKTIF, tidak dihapus.
+     */
+    public function batalkanPublikasi(int $versiId)
+    {
+        $v = $this->m->versiById($versiId);
+        if (!$v) return $this->gagal('Versi Kuesioner tidak ditemukan.', 404);
+        if ($v['status'] !== 'AKTIF') {
+            return $this->gagal('Hanya versi AKTIF yang dapat dibatalkan publikasinya.', 422);
+        }
+
+        if ($this->m->versiSudahMemilikiJawaban($versiId)) {
+            return $this->gagal(
+                'Publikasi tidak dapat dibatalkan karena versi ini sudah memiliki jawaban responden. Buat versi baru untuk revisi.',
+                422
+            );
+        }
+
+        $jenis = $this->m->jenisById((int) $v['jenis_survei_id']);
+        $kode = strtoupper((string) ($jenis['kode'] ?? ''));
+        $db = $this->m->koneksi();
+        $db->transBegin();
+
+        try {
+            // Periksa ulang di dalam transaksi untuk mengurangi risiko jawaban masuk bersamaan.
+            if ($this->m->versiSudahMemilikiJawaban($versiId)) {
+                throw new \\RuntimeException('Versi sudah menerima jawaban responden.');
+            }
+
+            $this->m->ubahVersi($versiId, ['status' => 'NONAKTIF']);
+            (new LogAktivitasModel())->catat(
+                'BATALKAN_PUBLIKASI',
+                'KUESIONER_' . ($kode ?: 'TIDAK_DIKETAHUI'),
+                $v,
+                ['versi_instrumen_id' => $versiId, 'status' => 'NONAKTIF']
+            );
+
+            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            $db->transCommit();
+            return $this->ok('Publikasi dibatalkan. Versi tetap tersimpan sebagai NONAKTIF.');
+        } catch (Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Batalkan publikasi Kuesioner: ' . $e->getMessage());
+            return $this->gagal(
+                $e->getMessage() === 'Versi sudah menerima jawaban responden.'
+                    ? $e->getMessage()
+                    : 'Publikasi gagal dibatalkan. Periksa log aplikasi.',
+                422
+            );
+        }
+    }
+
     public function terbitkan(int $versiId)
     {
         $v = $this->m->versiById($versiId);
