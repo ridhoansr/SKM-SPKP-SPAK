@@ -22,6 +22,7 @@ class Frontend extends BaseController
             'surveiTersedia' => [],
             'disclaimerAktif' => null,
             'sudahAdaSubmission' => false,
+            'daftarPengisian' => [],
         ];
 
         $resi = trim((string) $this->request->getGet('resi'));
@@ -81,10 +82,24 @@ class Frontend extends BaseController
             $data['opsiPekerjaan'] = $lokal->opsiMaster('pekerjaan');
             $data['surveiTersedia'] = $lokal->surveiTersedia();
             $data['disclaimerAktif'] = $lokal->disclaimerAktif();
-            $data['sudahAdaSubmission'] = $lokal->koneksi()->table('responden r')
+            $dbLokal = $lokal->koneksi();
+            $submission = $dbLokal->table('responden r')
+                ->select('s.id, s.status')
                 ->join('submission s', 's.responden_id = r.id')
                 ->where('r.nomor_resi', $resi)
-                ->countAllResults() > 0;
+                ->get()->getRowArray();
+            $data['sudahAdaSubmission'] = (bool) $submission;
+            if ($submission) {
+                $data['daftarPengisian'] = $dbLokal->table('pengisian_survei ps')
+                    ->select('ps.id, ps.status, js.kode, js.nama, ps.mulai_pada, ps.selesai_pada')
+                    ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
+                    ->where('ps.submission_id', $submission['id'])
+                    ->orderBy('ps.id', 'ASC')->get()->getResultArray();
+                $sudahDipilih = array_column($data['daftarPengisian'], 'kode');
+                $data['surveiTersedia'] = array_values(array_filter($data['surveiTersedia'], static function ($item) use ($sudahDipilih) {
+                    return !in_array($item['kode'], $sudahDipilih, true);
+                }));
+            }
 
             $data['pesanResi'] = [
                 'tipe' => $namaPemohon === '' ? 'warning' : 'success',
