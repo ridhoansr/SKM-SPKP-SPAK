@@ -12,6 +12,8 @@ $routes->setAutoRoute(false);
 // Halaman publik dan proses identitas responden.
 $routes->get('/', 'Frontend::index');
 $routes->post('survei/identitas', 'Frontend::simpanIdentitas');
+$routes->get('survei/isi/(:num)', 'SurveiPublik::isi/$1');
+$routes->post('survei/simpan/(:num)', 'SurveiPublik::simpan/$1');
 
 // Autentikasi berada pada halaman tersendiri.
 $routes->get('masuk', 'Auth::index');
