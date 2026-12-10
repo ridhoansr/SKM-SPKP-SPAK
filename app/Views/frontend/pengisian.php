@@ -75,14 +75,21 @@
         </div>
     </form>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-function confirmKirim(event) {
-    if (!window.confirm('Kirim jawaban survei ini? Setelah dikirim, jawaban tidak dapat diubah.')) {
-        event.preventDefault();
-        return false;
-    }
-    return true;
-}
+document.querySelector("form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    const form = this;
+    Swal.fire({
+        title: "Kirim jawaban?",
+        text: "Setelah dikirim, jawaban survei ini tidak dapat diubah.",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Ya, kirim",
+        cancelButtonText: "Periksa kembali",
+        confirmButtonColor: "#0aa6bd"
+    }).then((result) => { if (result.isConfirmed) form.submit(); });
+});
 </script>
 </body>
 </html>
