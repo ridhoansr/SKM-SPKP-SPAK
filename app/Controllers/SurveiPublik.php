@@ -78,6 +78,13 @@ class SurveiPublik extends BaseController
                 ->with('pesan_form', ['tipe' => 'warning', 'teks' => 'Instrumen belum memiliki pertanyaan aktif. Hubungi Admin.']);
         }
 
+        if ($pengisian['status'] === 'BELUM_MULAI') {
+            $db->table('pengisian_survei')->where('id', $pengisianId)->update([
+                'status' => 'SEDANG_DIISI',
+                'mulai_pada' => date('Y-m-d H:i:s'),
+            ]);
+        }
+
         return view('frontend/pengisian', [
             'judul' => 'Pengisian ' . $pengisian['kode'],
             'pengisian' => $pengisian,
@@ -193,7 +200,10 @@ class SurveiPublik extends BaseController
                 throw new \RuntimeException('Survei sudah selesai atau tidak tersedia.');
             }
 
-            $db->table('jawaban')->where('pengisian_survei_id', $pengisianId)->delete();
+            $sudahAdaJawaban = $db->table('jawaban')->where('pengisian_survei_id', $pengisianId)->countAllResults();
+            if ($sudahAdaJawaban > 0) {
+                throw new \\RuntimeException('Pengisian sudah memiliki jawaban tersimpan dan perlu diperiksa Admin.');
+            }
             foreach ($dataJawaban as $baris) {
                 $db->table('jawaban')->insert($baris);
             }
