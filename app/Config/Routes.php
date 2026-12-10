@@ -9,8 +9,9 @@ $routes->setDefaultMethod('index');
 $routes->setTranslateURIDashes(false);
 $routes->setAutoRoute(false);
 
-// Halaman publik untuk ringkasan hasil survei.
+// Halaman publik dan proses identitas responden.
 $routes->get('/', 'Frontend::index');
+$routes->post('survei/identitas', 'Frontend::simpanIdentitas');
 
 // Autentikasi berada pada halaman tersendiri.
 $routes->get('masuk', 'Auth::index');
