@@ -57,20 +57,32 @@ class SimapanPemohonModel
     }
 
     /**
-     * Ambil nama dan telepon dari SIMAPAN Portal sesuai get_info.php
-     * pada aplikasi SKM lama: tmpemohon_portal.referensi = nomor resi.
+     * Ambil identitas pemohon Portal melalui relasi permohonan:
+     * tmpermohonan_portal.id_pemohon -> tm_pemohon.id.
+     * Nomor resi berada pada tmpermohonan_portal.no_permohonan.
      */
     public function cariIdentitasPortal(string $resi): ?array
     {
-        $rows = $this->dbPortal->table('tmpemohon_portal')
-            ->select('id AS pemohon_portal_id, namaPemohon AS nama_pemohon, telpPemohon AS telepon_pemohon')
-            ->where('referensi', $resi)
+        $rows = $this->dbPortal->table('tmpermohonan_portal AS p')
+            ->select([
+                'p.id AS permohonan_portal_id',
+                'p.no_permohonan AS no_resi_portal',
+                'p.id_pemohon',
+                'm.id AS pemohon_portal_id',
+                'm.namaPemohon AS nama_pemohon',
+                'm.telpPemohon AS telepon_pemohon',
+                'm.ktpPemohon AS nik_pemohon',
+                'm.emailPemohon AS email_pemohon',
+                'm.jenis AS jenis_pemohon',
+            ])
+            ->join('tm_pemohon AS m', 'm.id = p.id_pemohon', 'left')
+            ->where('p.no_permohonan', $resi)
             ->limit(2)
             ->get()
             ->getResultArray();
 
         if (count($rows) > 1) {
-            throw new RuntimeException('Nomor resi memiliki lebih dari satu data pemohon pada SIMAPAN Portal.');
+            throw new RuntimeException('Nomor resi memiliki lebih dari satu permohonan pada SIMAPAN Portal.');
         }
 
         return $rows[0] ?? null;
