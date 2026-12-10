@@ -225,7 +225,7 @@ class Kuesioner extends BaseController
         try {
             // Periksa ulang di dalam transaksi untuk mengurangi risiko jawaban masuk bersamaan.
             if ($this->m->versiSudahMemilikiJawaban($versiId)) {
-                throw new \\RuntimeException('Versi sudah menerima jawaban responden.');
+                throw new \RuntimeException('Versi sudah menerima jawaban responden.');
             }
 
             $this->m->ubahVersi($versiId, ['status' => 'NONAKTIF']);
@@ -236,7 +236,7 @@ class Kuesioner extends BaseController
                 ['versi_instrumen_id' => $versiId, 'status' => 'NONAKTIF']
             );
 
-            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            if (!$db->transStatus()) throw new \RuntimeException('Transaksi database gagal.');
             $db->transCommit();
             return $this->ok('Publikasi dibatalkan. Versi tetap tersimpan sebagai NONAKTIF.');
         } catch (Throwable $e) {
