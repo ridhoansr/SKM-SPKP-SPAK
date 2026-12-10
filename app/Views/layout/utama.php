@@ -146,8 +146,8 @@ $segmenAktif = service('uri')->getSegment(1);
                                     </a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Modul belum tersedia">
-                                        <i class="nav-icon bi bi-circle"></i><p>Disclaimer</p>
+                                    <a href="<?= site_url('disclaimer') ?>" class="nav-link <?= $segmenAktif === 'disclaimer' ? 'active' : '' ?>">
+                                        <i class="nav-icon bi bi-file-earmark-text"></i><p>Disclaimer</p>
                                     </a>
                                 </li>
                             </ul>
