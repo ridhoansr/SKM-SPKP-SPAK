@@ -171,6 +171,18 @@ class KuesionerModel extends Model
         }
     }
 
+    /**
+     * Memeriksa apakah versi pernah menerima jawaban responden.
+     * Pemeriksaan dilakukan melalui relasi jawaban -> pertanyaan -> versi_instrumen.
+     */
+    public function versiSudahMemilikiJawaban(int $versiId): bool
+    {
+        return $this->db->table('jawaban j')
+            ->join('pertanyaan p', 'p.id = j.pertanyaan_id')
+            ->where('p.versi_instrumen_id', $versiId)
+            ->countAllResults() > 0;
+    }
+
     public function pertanyaanSudahDipakai(int $id): bool
     {
         return $this->db->table('jawaban')
