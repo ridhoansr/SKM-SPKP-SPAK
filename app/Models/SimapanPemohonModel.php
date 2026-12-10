@@ -7,21 +7,23 @@ use Config\Database;
 use RuntimeException;
 
 /**
- * Pembacaan data permohonan dari SIMAPAN.
- * Mengikuti relasi yang digunakan aplikasi SKM lama (skm_form.php).
+ * Pembacaan data permohonan dan identitas pemohon dari SIMAPAN.
+ * Relasi permohonan mengikuti aplikasi SKM lama.
  */
 class SimapanPemohonModel
 {
     private BaseConnection $db;
+    private BaseConnection $dbPortal;
 
     public function __construct()
     {
         $this->db = Database::connect('simapan');
+        $this->dbPortal = Database::connect('portal');
     }
 
     /**
      * Cari permohonan berdasarkan nomor resi.
-     * Kolom dipilih eksplisit agar kolom id dari tabel yang berbeda tidak tertukar.
+     * Kolom dipilih eksplisit agar kolom id dari tabel berbeda tidak tertukar.
      */
     public function cariBerdasarkanResi(string $resi): ?array
     {
@@ -49,6 +51,26 @@ class SimapanPemohonModel
 
         if (count($rows) > 1) {
             throw new RuntimeException('Nomor resi memiliki lebih dari satu relasi permohonan/perizinan. Perlu pemeriksaan data SIMAPAN.');
+        }
+
+        return $rows[0] ?? null;
+    }
+
+    /**
+     * Ambil nama dan telepon dari SIMAPAN Portal sesuai get_info.php
+     * pada aplikasi SKM lama: tmpemohon_portal.referensi = nomor resi.
+     */
+    public function cariIdentitasPortal(string $resi): ?array
+    {
+        $rows = $this->dbPortal->table('tmpemohon_portal')
+            ->select('id AS pemohon_portal_id, namaPemohon AS nama_pemohon, telpPemohon AS telepon_pemohon')
+            ->where('referensi', $resi)
+            ->limit(2)
+            ->get()
+            ->getResultArray();
+
+        if (count($rows) > 1) {
+            throw new RuntimeException('Nomor resi memiliki lebih dari satu data pemohon pada SIMAPAN Portal.');
         }
 
         return $rows[0] ?? null;
