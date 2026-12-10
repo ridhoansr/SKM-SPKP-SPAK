@@ -2,11 +2,11 @@
 
 namespace App\Controllers;
 
+use App\Models\RespondenSurveiModel;
 use App\Models\SimapanPemohonModel;
-use RuntimeException;
 use Throwable;
 
-/** Dashboard publik dan pemeriksaan nomor resi untuk akses survei. */
+/** Dashboard publik, verifikasi resi, dan pendaftaran pengisian survei. */
 class Frontend extends BaseController
 {
     public function index()
@@ -16,6 +16,12 @@ class Frontend extends BaseController
             'resi' => '',
             'hasilResi' => null,
             'pesanResi' => null,
+            'opsiGender' => [],
+            'opsiPendidikan' => [],
+            'opsiPekerjaan' => [],
+            'surveiTersedia' => [],
+            'disclaimerAktif' => null,
+            'sudahAdaSubmission' => false,
         ];
 
         $resi = trim((string) $this->request->getGet('resi'));
@@ -30,8 +36,8 @@ class Frontend extends BaseController
         }
 
         try {
-            $model = new SimapanPemohonModel();
-            $permohonan = $model->cariBerdasarkanResi($resi);
+            $simapan = new SimapanPemohonModel();
+            $permohonan = $simapan->cariBerdasarkanResi($resi);
 
             if (!$permohonan) {
                 $data['pesanResi'] = ['tipe' => 'danger', 'teks' => 'Nomor resi tidak terdaftar di SIMAPAN.'];
@@ -52,18 +58,11 @@ class Frontend extends BaseController
                 return view('frontend/dashboard', $data);
             }
 
-            // Aplikasi SKM lama mengambil nama dan telepon dari SIMAPAN Portal.
-            // Jika data Portal tidak ditemukan, gunakan identitas dari relasi Backoffice.
-            $identitasPortal = $model->cariIdentitasPortal($resi) ?? [];
+            $identitasPortal = $simapan->cariIdentitasPortal($resi) ?? [];
             $namaPemohon = trim((string) ($identitasPortal['nama_pemohon'] ?? ''));
             $teleponPemohon = trim((string) ($identitasPortal['telepon_pemohon'] ?? ''));
-
-            if ($namaPemohon === '') {
-                $namaPemohon = trim((string) ($permohonan['nama_pemohon'] ?? ''));
-            }
-            if ($teleponPemohon === '') {
-                $teleponPemohon = trim((string) ($permohonan['telepon_pemohon'] ?? ''));
-            }
+            if ($namaPemohon === '') $namaPemohon = trim((string) ($permohonan['nama_pemohon'] ?? ''));
+            if ($teleponPemohon === '') $teleponPemohon = trim((string) ($permohonan['telepon_pemohon'] ?? ''));
 
             $data['hasilResi'] = [
                 'no_resi' => $permohonan['no_resi'],
@@ -76,20 +75,179 @@ class Frontend extends BaseController
                 'trsektor_id' => $permohonan['trsektor_id'],
             ];
 
+            $lokal = new RespondenSurveiModel();
+            $data['opsiGender'] = $lokal->opsiMaster('gender');
+            $data['opsiPendidikan'] = $lokal->opsiMaster('pendidikan');
+            $data['opsiPekerjaan'] = $lokal->opsiMaster('pekerjaan');
+            $data['surveiTersedia'] = $lokal->surveiTersedia();
+            $data['disclaimerAktif'] = $lokal->disclaimerAktif();
+            $data['sudahAdaSubmission'] = $lokal->koneksi()->table('responden r')
+                ->join('submission s', 's.responden_id = r.id')
+                ->where('r.nomor_resi', $resi)
+                ->countAllResults() > 0;
+
             $data['pesanResi'] = [
-                'tipe' => $data['hasilResi']['nama_pemohon'] === '' ? 'warning' : 'success',
-                'teks' => $data['hasilResi']['nama_pemohon'] === ''
-                    ? 'Permohonan ditemukan dan disetujui, tetapi data nama pemohon tidak tersedia pada SIMAPAN.'
+                'tipe' => $namaPemohon === '' ? 'warning' : 'success',
+                'teks' => $namaPemohon === ''
+                    ? 'Permohonan ditemukan dan disetujui. Nama pemohon perlu dilengkapi secara manual.'
                     : 'Nomor resi ditemukan dan persetujuan SIMAPAN telah terpenuhi.',
             ];
-        } catch (RuntimeException $e) {
-            log_message('error', 'Pemeriksaan resi SIMAPAN: ' . $e->getMessage());
-            $data['pesanResi'] = ['tipe' => 'warning', 'teks' => 'Relasi data permohonan atau identitas SIMAPAN perlu diperiksa oleh petugas.'];
         } catch (Throwable $e) {
-            log_message('error', 'Koneksi/pemeriksaan SIMAPAN gagal: ' . $e->getMessage());
-            $data['pesanResi'] = ['tipe' => 'danger', 'teks' => 'Data SIMAPAN belum dapat diakses. Silakan coba kembali beberapa saat lagi.'];
+            log_message('error', 'Pemeriksaan resi/formulir publik: ' . $e->getMessage());
+            $data['pesanResi'] = ['tipe' => 'danger', 'teks' => 'Data belum dapat dimuat. Silakan coba kembali atau hubungi petugas.'];
         }
 
         return view('frontend/dashboard', $data);
+    }
+
+    /** Menyimpan identitas dan membuat pengisian untuk survei yang dipilih. */
+    public function simpanIdentitas()
+    {
+        $resi = trim((string) $this->request->getPost('resi'));
+        if ($resi === '' || strlen($resi) > 20 || !preg_match('/^[A-Za-z0-9._\/-]+$/', $resi)) {
+            return redirect()->to(site_url('/'))->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Nomor resi tidak valid.']);
+        }
+
+        $dbModel = new RespondenSurveiModel();
+        $db = $dbModel->koneksi();
+        $dbSimapan = new SimapanPemohonModel();
+
+        try {
+            // Selalu verifikasi ulang di server; jangan percaya nilai otomatis dari browser.
+            $permohonan = $dbSimapan->cariBerdasarkanResi($resi);
+            if (!$permohonan || (int) ($permohonan['approve'] ?? 0) !== 2) {
+                return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+                    ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Permohonan tidak ditemukan atau belum disetujui SIMAPAN.']);
+            }
+
+            $portal = $dbSimapan->cariIdentitasPortal($resi) ?? [];
+            $namaServer = trim((string) ($portal['nama_pemohon'] ?? ''));
+            if ($namaServer === '') $namaServer = trim((string) ($permohonan['nama_pemohon'] ?? ''));
+            $mobileServer = trim((string) ($portal['telepon_pemohon'] ?? ''));
+            if ($mobileServer === '') $mobileServer = trim((string) ($permohonan['telepon_pemohon'] ?? ''));
+
+            $namaManual = trim((string) $this->request->getPost('nama_pemohon'));
+            $nama = $namaServer !== '' ? $namaServer : $namaManual;
+            $genderId = (int) $this->request->getPost('gender_id');
+            $pendidikanId = (int) $this->request->getPost('pendidikan_id');
+            $pekerjaanId = (int) $this->request->getPost('pekerjaan_id');
+            $pilihanSurvei = $this->request->getPost('survei');
+            if (!is_array($pilihanSurvei)) $pilihanSurvei = [];
+
+            $errors = [];
+            if ($nama === '' || mb_strlen($nama) > 200) $errors['nama_pemohon'] = 'Nama pemohon wajib diisi (maksimal 200 karakter).';
+            foreach ([
+                'gender_id' => [$genderId, 'master_gender'],
+                'pendidikan_id' => [$pendidikanId, 'master_pendidikan'],
+                'pekerjaan_id' => [$pekerjaanId, 'master_pekerjaan'],
+            ] as $field => [$id, $table]) {
+                if ($id < 1 || !$db->table($table)->where(['id' => $id, 'aktif' => 1])->countAllResults()) {
+                    $errors[$field] = 'Pilih data yang tersedia dan masih aktif.';
+                }
+            }
+
+            $tersedia = [];
+            foreach ($dbModel->surveiTersedia() as $s) {
+                if (!isset($tersedia[$s['kode']])) $tersedia[$s['kode']] = $s;
+            }
+            $pilihanSurvei = array_values(array_unique(array_map(static fn($v) => strtoupper(trim((string) $v)), $pilihanSurvei)));
+            if (!$pilihanSurvei) $errors['survei'] = 'Pilih minimal satu jenis survei.';
+            foreach ($pilihanSurvei as $kode) {
+                if (!isset($tersedia[$kode])) $errors['survei'] = 'Ada jenis survei yang belum aktif atau tidak tersedia.';
+            }
+
+            $disclaimer = $dbModel->disclaimerAktif();
+            if (!$disclaimer) $errors['disclaimer'] = 'Disclaimer belum tersedia atau belum diaktifkan oleh Admin.';
+            if ((string) $this->request->getPost('setuju_disclaimer') !== '1') {
+                $errors['setuju_disclaimer'] = 'Persetujuan disclaimer wajib diberikan.';
+            }
+            if ($errors) {
+                return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+                    ->with('pesan_form', ['tipe' => 'warning', 'teks' => implode(' ', array_values($errors))]);
+            }
+
+            $db->transBegin();
+            $responden = $db->table('responden')->where('nomor_resi', $resi)->get()->getRowArray();
+            if (!$responden) {
+                $db->table('responden')->insert([
+                    'nomor_resi' => $resi,
+                    'nama' => $nama,
+                    'mobile' => $mobileServer !== '' ? $mobileServer : null,
+                    'gender_id' => $genderId,
+                    'pendidikan_id' => $pendidikanId,
+                    'pekerjaan_id' => $pekerjaanId,
+                ]);
+                $respondenId = (int) $db->insertID();
+            } else {
+                $respondenId = (int) $responden['id'];
+            }
+
+            $submission = $db->table('submission')->where('responden_id', $respondenId)->get()->getRowArray();
+            if (!$submission) {
+                $submissionId = $this->buatUuid();
+                $db->table('submission')->insert([
+                    'id' => $submissionId,
+                    'responden_id' => $respondenId,
+                    'status' => 'AKTIF',
+                ]);
+            } else {
+                $submissionId = (string) $submission['id'];
+                if ($submission['status'] !== 'AKTIF') {
+                    throw new \RuntimeException('Submission ini telah diarsipkan dan tidak dapat digunakan untuk pengisian baru.');
+                }
+            }
+
+            $sudahSetuju = $db->table('persetujuan_disclaimer')
+                ->where('submission_id', $submissionId)->countAllResults() > 0;
+            if (!$sudahSetuju) {
+                $db->table('persetujuan_disclaimer')->insert([
+                    'submission_id' => $submissionId,
+                    'versi_disclaimer_id' => (int) $disclaimer['id'],
+                    'status_setuju' => 1,
+                    'ip_address' => $this->request->getIPAddress(),
+                ]);
+            }
+
+            foreach ($pilihanSurvei as $kode) {
+                $survei = $tersedia[$kode];
+                $duplikat = $db->table('pengisian_survei ps')
+                    ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
+                    ->where('ps.submission_id', $submissionId)
+                    ->where('js.kode', $kode)
+                    ->countAllResults();
+                if ($duplikat) {
+                    throw new \RuntimeException('Survei ' . $kode . ' sudah pernah dimulai pada nomor resi ini.');
+                }
+                $db->table('pengisian_survei')->insert([
+                    'submission_id' => $submissionId,
+                    'jenis_survei_id' => (int) $survei['jenis_survei_id'],
+                    'versi_instrumen_id' => (int) $survei['versi_instrumen_id'],
+                    'status' => 'BELUM_MULAI',
+                ]);
+            }
+
+            if (!$db->transStatus()) throw new \RuntimeException('Transaksi penyimpanan gagal.');
+            $db->transCommit();
+
+            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Identitas dan pilihan survei berhasil disimpan. Tahap pengisian pertanyaan akan dilanjutkan melalui halaman pengisian.']);
+        } catch (Throwable $e) {
+            if ($db->transStatus() !== false) $db->transRollback();
+            log_message('error', 'Simpan identitas responden publik: ' . $e->getMessage());
+            $pesan = str_contains($e->getMessage(), 'sudah pernah dimulai') || str_contains($e->getMessage(), 'diarsipkan')
+                ? $e->getMessage()
+                : 'Data belum dapat disimpan. Periksa kembali data atau hubungi petugas.';
+            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+                ->with('pesan_form', ['tipe' => 'warning', 'teks' => $pesan]);
+        }
+    }
+
+    private function buatUuid(): string
+    {
+        $b = random_bytes(16);
+        $b[6] = chr((ord($b[6]) & 0x0f) | 0x40);
+        $b[8] = chr((ord($b[8]) & 0x3f) | 0x80);
+        $h = bin2hex($b);
+        return substr($h, 0, 8) . '-' . substr($h, 8, 4) . '-' . substr($h, 12, 4) . '-' . substr($h, 16, 4) . '-' . substr($h, 20);
     }
 }
