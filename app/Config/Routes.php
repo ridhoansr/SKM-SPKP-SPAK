@@ -31,6 +31,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         $routes->post('pertanyaan/hapus/(:num)', 'Kuesioner::hapusPertanyaan/$1');
         $routes->post('pertanyaan/urutkan/(:num)', 'Kuesioner::urutkan/$1');
         $routes->post('versi/terbitkan/(:num)', 'Kuesioner::terbitkan/$1');
+        $routes->post('versi/batalkan-publikasi/(:num)', 'Kuesioner::batalkanPublikasi/$1');
     });
 
     // Modul Master hanya untuk ADMIN.
