@@ -70,6 +70,33 @@
             <?php endif; ?>
 
             <?php if (!empty($hasilResi)): ?>
+                <?php if (!empty($daftarPengisian)): ?>
+                    <div class="form-section mb-3">
+                        <h3 class="h6 fw-bold mb-3">Status Pengisian Survei</h3>
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead><tr><th>Survei</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+                                <tbody>
+                                <?php foreach ($daftarPengisian as $item): ?>
+                                    <tr>
+                                        <td><strong><?= esc($item['kode']) ?></strong><div class="small text-secondary"><?= esc($item['nama']) ?></div></td>
+                                        <td>
+                                            <?php if ($item['status'] === 'SELESAI'): ?><span class="badge text-bg-success">Selesai</span>
+                                            <?php elseif ($item['status'] === 'SEDANG_DIISI'): ?><span class="badge text-bg-info">Sedang Diisi</span>
+                                            <?php else: ?><span class="badge text-bg-secondary">Belum Mulai</span><?php endif; ?>
+                                        </td>
+                                        <td class="text-end">
+                                            <?php if ($item['status'] !== 'SELESAI'): ?>
+                                                <a class="btn btn-sm btn-info text-white" href="<?= site_url('survei/isi/' . (int) $item['id'] . '?resi=' . rawurlencode($resi)) ?>">Isi Survei</a>
+                                            <?php else: ?><span class="small text-secondary">Terkunci</span><?php endif; ?>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <form method="post" action="<?= site_url('survei/identitas') ?>" class="border rounded-3 p-3 p-lg-4">
                     <?= csrf_field() ?>
                     <input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi']) ?>">
