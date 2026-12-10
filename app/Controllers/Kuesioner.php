@@ -35,6 +35,7 @@ class Kuesioner extends BaseController
             'jenis' => $jenis, 'konfigurasi' => $this->jenis[$kode],
             'versi' => $versi, 'versi_aktif' => $detail,
             'pertanyaan' => $detail ? $this->m->daftarPertanyaan($vid) : [],
+            'komponen' => $this->m->daftarKomponen((int) $jenis['jenis_survei_id']),
             'dapat_diedit' => $detail ? ($detail['status'] === 'DRAF' || ($detail['status'] === 'NONAKTIF' && !$this->m->versiSudahMemilikiJawaban($vid))) : false,
             'dapat_dihapus' => $detail ? (in_array($detail['status'], ['DRAF', 'NONAKTIF'], true) && !$this->m->versiSudahDipakai($vid) && !$this->m->versiSudahMemilikiJawaban($vid)) : false,
         ]);
@@ -96,6 +97,7 @@ class Kuesioner extends BaseController
         $teks = trim((string) $this->request->getPost('teks_pertanyaan'));
         $kodeP = trim((string) $this->request->getPost('kode_pertanyaan'));
         $tipe = (string) $this->request->getPost('tipe_jawaban');
+        $komponenId = (int) $this->request->getPost('komponen_penilaian_id');
         $wajib = (int) $this->request->getPost('wajib') ? 1 : 0;
         $aktif = (int) $this->request->getPost('aktif') ? 1 : 0;
         $opsi = $this->request->getPost('pilihan');
@@ -104,6 +106,8 @@ class Kuesioner extends BaseController
         $err = [];
         if ($teks === '' || mb_strlen($teks) > 5000) $err['teks_pertanyaan'] = 'Pertanyaan wajib diisi (maksimal 5.000 karakter).';
         if (!in_array($tipe, ['pilihan', 'teks'], true)) $err['tipe_jawaban'] = 'Jenis jawaban tidak valid.';
+        $komponen = $komponenId ? $this->m->komponenById($komponenId) : null;
+        if (!$komponen || (int) $komponen['jenis_survei_id'] !== (int) $v['jenis_survei_id'] || (int) $komponen['aktif'] !== 1) $err['komponen_penilaian_id'] = 'Pilih komponen aktif yang sesuai dengan jenis survei.';
         if ($tipe === 'pilihan') {
             $opsi = array_values(array_filter(array_map(static fn($x) => trim((string) $x), $opsi), static fn($x) => $x !== ''));
             if (count($opsi) < 2) $err['pilihan'] = 'Minimal harus ada 2 pilihan jawaban.';
@@ -123,6 +127,7 @@ class Kuesioner extends BaseController
             'versi_instrumen_id' => $versiId,
             'kode_pertanyaan' => $kodeP !== '' ? $kodeP : 'Q' . str_pad((string) $urutan, 2, '0', STR_PAD_LEFT),
             'teks_pertanyaan' => $teks, 'tipe_jawaban' => $tipe,
+            'komponen_penilaian_id' => $komponenId, 'nama_komponen_snapshot' => $komponen['nama_komponen'],
             'urutan' => $urutan, 'wajib_diisi' => $wajib, 'aktif' => $aktif,
         ];
 
@@ -311,6 +316,64 @@ class Kuesioner extends BaseController
             log_message('error', 'Terbitkan Kuesioner: ' . $e->getMessage());
             return $this->gagal('Kuesioner gagal diterbitkan.', 500);
         }
+    }
+
+    public function simpanKomponen(string $kode)
+    {
+        $jenis = $this->m->jenisByKode(strtoupper($kode));
+        if (!$jenis) return $this->gagal('Jenis survei tidak dikenal.', 404);
+
+        $id = (int) $this->request->getPost('id');
+        $nama = trim((string) $this->request->getPost('nama_komponen'));
+        if ($nama === '' || mb_strlen($nama) > 150) {
+            return $this->gagal('Nama komponen wajib diisi maksimal 150 karakter.', 422, ['nama_komponen' => 'Nama komponen wajib diisi maksimal 150 karakter.']);
+        }
+
+        $lama = $id ? $this->m->komponenById($id) : null;
+        if ($id && (!$lama || (int) $lama['jenis_survei_id'] !== (int) $jenis['jenis_survei_id'])) {
+            return $this->gagal('Komponen tidak ditemukan pada jenis survei ini.', 404);
+        }
+
+        $data = [
+            'nama_komponen' => $nama,
+            'urutan' => max(1, (int) $this->request->getPost('urutan')),
+            'aktif' => (int) $this->request->getPost('aktif') === 1 ? 1 : 0,
+            'diubah_pada' => date('Y-m-d H:i:s'),
+        ];
+
+        try {
+            if ($lama) {
+                $this->m->ubahKomponen($id, $data);
+            } else {
+                $data['jenis_survei_id'] = (int) $jenis['jenis_survei_id'];
+                $data['dibuat_pada'] = date('Y-m-d H:i:s');
+                $id = $this->m->buatKomponen($data);
+            }
+            (new LogAktivitasModel())->catat(
+                $lama ? 'UBAH_KOMPONEN_PENILAIAN' : 'TAMBAH_KOMPONEN_PENILAIAN',
+                'KUESIONER_' . strtoupper($kode),
+                $lama,
+                ['id' => $id] + $data
+            );
+            return $this->ok('Komponen penilaian berhasil disimpan.');
+        } catch (Throwable $e) {
+            log_message('error', 'Simpan komponen penilaian: ' . $e->getMessage());
+            return $this->gagal('Komponen gagal disimpan. Pastikan nama komponen tidak duplikat.', 422);
+        }
+    }
+
+    public function statusKomponen(string $kode, int $id)
+    {
+        $jenis = $this->m->jenisByKode(strtoupper($kode));
+        $komponen = $this->m->komponenById($id);
+        if (!$jenis || !$komponen || (int) $komponen['jenis_survei_id'] !== (int) $jenis['jenis_survei_id']) {
+            return $this->gagal('Komponen tidak ditemukan.', 404);
+        }
+
+        $aktif = (int) $this->request->getPost('aktif') === 1 ? 1 : 0;
+        $this->m->ubahKomponen($id, ['aktif' => $aktif, 'diubah_pada' => date('Y-m-d H:i:s')]);
+        (new LogAktivitasModel())->catat('STATUS_KOMPONEN_PENILAIAN', 'KUESIONER_' . strtoupper($kode), $komponen, ['aktif' => $aktif]);
+        return $this->ok($aktif ? 'Komponen diaktifkan.' : 'Komponen dinonaktifkan.');
     }
 
     private function versiDapatDiedit(array $versi, int $versiId): bool
