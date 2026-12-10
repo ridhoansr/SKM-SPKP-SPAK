@@ -35,6 +35,7 @@ class Kuesioner extends BaseController
             'jenis' => $jenis, 'konfigurasi' => $this->jenis[$kode],
             'versi' => $versi, 'versi_aktif' => $detail,
             'pertanyaan' => $detail ? $this->m->daftarPertanyaan($vid) : [],
+            'dapat_diedit' => $detail ? ($detail['status'] === 'DRAF' || ($detail['status'] === 'NONAKTIF' && !$this->m->versiSudahMemilikiJawaban($vid))) : false,
         ]);
     }
 
@@ -84,7 +85,7 @@ class Kuesioner extends BaseController
     {
         $v = $this->m->versiById($versiId);
         if (!$v) return $this->gagal('Versi tidak ditemukan.', 404);
-        if ($v['status'] !== 'DRAF') return $this->gagal('Versi terbit tidak dapat diubah. Buat versi baru.', 422);
+        if (!$this->versiDapatDiedit($v, $versiId)) return $this->gagal('Data tidak dapat diedit karena data survei sudah terisi. Buat versi baru untuk melakukan revisi.', 422);
 
         $j = $this->m->jenisById((int) $v['jenis_survei_id']);
         $kode = strtoupper((string) ($j['kode'] ?? ''));
@@ -151,7 +152,7 @@ class Kuesioner extends BaseController
         $p = $this->m->pertanyaanById($id);
         if (!$p) return $this->gagal('Pertanyaan tidak ditemukan.', 404);
         $v = $this->m->versiById((int) $p['versi_instrumen_id']);
-        if (!$v || $v['status'] !== 'DRAF') return $this->gagal('Hanya pertanyaan pada draft yang dapat dihapus.', 422);
+        if (!$v || !$this->versiDapatDiedit($v, (int) $v['versi_instrumen_id'])) return $this->gagal('Data tidak dapat diedit karena data survei sudah terisi. Buat versi baru untuk melakukan revisi.', 422);
         if ($this->m->pertanyaanSudahDipakai($id)) return $this->gagal('Pertanyaan sudah memiliki jawaban. Histori dilindungi.', 422);
 
         $db = $this->m->koneksi();
@@ -173,7 +174,7 @@ class Kuesioner extends BaseController
     public function urutkan(int $versiId)
     {
         $v = $this->m->versiById($versiId);
-        if (!$v || $v['status'] !== 'DRAF') return $this->gagal('Hanya draft yang dapat diurutkan.', 422);
+        if (!$v || !$this->versiDapatDiedit($v, $versiId)) return $this->gagal('Data tidak dapat diedit karena data survei sudah terisi. Buat versi baru untuk melakukan revisi.', 422);
         $ids = $this->request->getPost('urutan');
         if (is_string($ids)) $ids = json_decode($ids, true);
         if (!is_array($ids)) return $this->gagal('Urutan tidak valid.', 422);
@@ -199,8 +200,8 @@ class Kuesioner extends BaseController
     }
 
     /**
-     * Membatalkan publikasi versi aktif hanya jika belum ada jawaban responden.
-     * Versi dipertahankan sebagai NONAKTIF, tidak dihapus.
+     * Membatalkan publikasi versi aktif. Versi tetap tersimpan.
+     * Jika sudah memiliki jawaban, versi otomatis terkunci dari perubahan.
      */
     public function batalkanPublikasi(int $versiId)
     {
@@ -210,44 +211,33 @@ class Kuesioner extends BaseController
             return $this->gagal('Hanya versi AKTIF yang dapat dibatalkan publikasinya.', 422);
         }
 
-        if ($this->m->versiSudahMemilikiJawaban($versiId)) {
-            return $this->gagal(
-                'Publikasi tidak dapat dibatalkan karena versi ini sudah memiliki jawaban responden. Buat versi baru untuk revisi.',
-                422
-            );
-        }
-
         $jenis = $this->m->jenisById((int) $v['jenis_survei_id']);
         $kode = strtoupper((string) ($jenis['kode'] ?? ''));
+        $memilikiJawaban = $this->m->versiSudahMemilikiJawaban($versiId);
         $db = $this->m->koneksi();
         $db->transBegin();
 
         try {
-            // Periksa ulang di dalam transaksi untuk mengurangi risiko jawaban masuk bersamaan.
-            if ($this->m->versiSudahMemilikiJawaban($versiId)) {
-                throw new \RuntimeException('Versi sudah menerima jawaban responden.');
-            }
-
             $this->m->ubahVersi($versiId, ['status' => 'NONAKTIF']);
             (new LogAktivitasModel())->catat(
                 'BATALKAN_PUBLIKASI',
                 'KUESIONER_' . ($kode ?: 'TIDAK_DIKETAHUI'),
                 $v,
-                ['versi_instrumen_id' => $versiId, 'status' => 'NONAKTIF']
+                ['versi_instrumen_id' => $versiId, 'status' => 'NONAKTIF', 'terkunci' => $memilikiJawaban]
             );
-
-            if (!$db->transStatus()) throw new \RuntimeException('Transaksi database gagal.');
+            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
             $db->transCommit();
-            return $this->ok('Publikasi dibatalkan. Versi tetap tersimpan sebagai NONAKTIF.');
+
+            return $this->ok(
+                $memilikiJawaban
+                    ? 'Publikasi dibatalkan. Versi terkunci karena sudah memiliki jawaban survei.'
+                    : 'Publikasi dibatalkan. Versi dapat direvisi karena belum memiliki jawaban survei.',
+                ['dapat_diedit' => !$memilikiJawaban]
+            );
         } catch (Throwable $e) {
             $db->transRollback();
             log_message('error', 'Batalkan publikasi Kuesioner: ' . $e->getMessage());
-            return $this->gagal(
-                $e->getMessage() === 'Versi sudah menerima jawaban responden.'
-                    ? $e->getMessage()
-                    : 'Publikasi gagal dibatalkan. Periksa log aplikasi.',
-                422
-            );
+            return $this->gagal('Publikasi gagal dibatalkan. Periksa log aplikasi.', 500);
         }
     }
 
@@ -255,7 +245,7 @@ class Kuesioner extends BaseController
     {
         $v = $this->m->versiById($versiId);
         if (!$v) return $this->gagal('Versi tidak ditemukan.', 404);
-        if ($v['status'] !== 'DRAF') return $this->gagal('Hanya draft yang dapat diterbitkan.', 422);
+        if (!in_array($v['status'], ['DRAF', 'NONAKTIF'], true) || !$this->versiDapatDiedit($v, $versiId)) return $this->gagal('Versi ini tidak dapat diterbitkan. Periksa status dan histori jawaban.', 422);
         $j = $this->m->jenisById((int) $v['jenis_survei_id']);
         $kode = strtoupper((string) ($j['kode'] ?? ''));
         if (!isset($this->jenis[$kode])) return $this->gagal('Jenis survei tidak valid.', 422);
@@ -284,6 +274,12 @@ class Kuesioner extends BaseController
             log_message('error', 'Terbitkan Kuesioner: ' . $e->getMessage());
             return $this->gagal('Kuesioner gagal diterbitkan.', 500);
         }
+    }
+
+    private function versiDapatDiedit(array $versi, int $versiId): bool
+    {
+        if ($versi['status'] === 'DRAF') return true;
+        return $versi['status'] === 'NONAKTIF' && !$this->m->versiSudahMemilikiJawaban($versiId);
     }
 
     private function ok(string $pesan, array $data = [])
