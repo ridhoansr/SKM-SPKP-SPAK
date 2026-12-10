@@ -36,6 +36,7 @@ class SimapanPemohonModel
                 'pem.n_pemohon AS nama_pemohon',
                 'pem.telp_pemohon AS telepon_pemohon',
                 'izin.kd_izin AS kode_izin',
+                'izin.n_perizinan AS nama_perizinan',
             ])
             ->join('tmpemohon_tmpermohonan AS rel_pemohon', 'rel_pemohon.tmpermohonan_id = p.id', 'left')
             ->join('tmpemohon AS pem', 'pem.id = rel_pemohon.tmpemohon_id', 'left')
