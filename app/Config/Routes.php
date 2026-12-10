@@ -44,6 +44,14 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         $routes->post('(:segment)/hapus/(:num)', 'Master::hapus/$1/$2');
     });
 
+    // Modul disclaimer hanya untuk ADMIN.
+    $routes->group('disclaimer', ['filter' => 'auth:ADMIN'], static function ($routes) {
+        $routes->get('/', 'Disclaimer::index');
+        $routes->get('daftar', 'Disclaimer::daftar');
+        $routes->post('simpan', 'Disclaimer::simpan');
+        $routes->post('status/(:num)', 'Disclaimer::ubahStatus/$1');
+    });
+
     // Modul administrasi pengguna hanya untuk ADMIN.
     $routes->group('pengguna', ['filter' => 'auth:ADMIN'], static function ($routes) {
         $routes->get('/', 'Pengguna::index');
