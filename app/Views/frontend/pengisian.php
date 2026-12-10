@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= esc($judul) ?> | Survei DPMPTSP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root{--navy:#0b1b34;--cyan:#12bcd2}
+        body{background:#f3f7fb;color:#172b46}
+        .topbar{background:var(--navy);color:#fff}
+        .brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#12c5d8,#2386c4);color:#05213b;font-weight:800}
+        .panel{border:1px solid #e4ebf3;border-radius:16px;box-shadow:0 8px 24px rgba(17,43,73,.05)}
+        .question{border:1px solid #e5ecf3;border-radius:13px;padding:20px;background:#fff}
+        .option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e8eef4;border-radius:10px;margin-top:9px;cursor:pointer}
+        .option:has(input:checked){border-color:var(--cyan);background:#f0fcfe}
+        .kicker{color:#078da8;font-size:.75rem;font-weight:800;letter-spacing:.12em}
+    </style>
+</head>
+<body>
+<header class="topbar py-3">
+    <div class="container d-flex align-items-center gap-3">
+        <span class="brand-mark">S</span>
+        <div><strong class="d-block">SURVEI DPMPTSP</strong><small class="text-white-50">SKM · SPKP · SPAK</small></div>
+    </div>
+</header>
+<main class="container py-4 py-lg-5" style="max-width:900px">
+    <div class="mb-4">
+        <a href="<?= site_url('/?resi=' . rawurlencode($resi)) ?>" class="text-decoration-none small">&larr; Kembali ke daftar survei</a>
+        <div class="kicker mt-3">FORMULIR RESPONDEN</div>
+        <h1 class="h3 fw-bold mt-1"><?= esc($pengisian['nama']) ?> (<?= esc($pengisian['kode']) ?>)</h1>
+        <p class="text-secondary mb-0">Versi instrumen <?= (int) $pengisian['nomor_versi'] ?> · Nomor resi <?= esc($resi) ?></p>
+    </div>
+
+    <?php $pesanForm = session()->getFlashdata('pesan_form'); ?>
+    <?php if (!empty($pesanForm)): ?>
+        <div class="alert alert-<?= esc($pesanForm['tipe']) ?>" role="alert"><?= esc($pesanForm['teks']) ?></div>
+    <?php endif; ?>
+
+    <div class="alert alert-info border-0">
+        <strong>Petunjuk:</strong> Jawab seluruh pertanyaan bertanda wajib. Pertanyaan pilihan hanya dapat memilih satu jawaban. Pertanyaan teks/uraian diisi dengan jawaban tertulis.
+    </div>
+
+    <form method="post" action="<?= site_url('survei/simpan/' . (int) $pengisian['id']) ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="resi" value="<?= esc($resi) ?>">
+        <?php foreach ($pertanyaan as $i => $p): ?>
+            <section class="question mb-3">
+                <div class="d-flex align-items-start justify-content-between gap-3">
+                    <div>
+                        <div class="small text-secondary mb-1">PERTANYAAN <?= $i + 1 ?> · <?= esc($p['kode_pertanyaan']) ?></div>
+                        <h2 class="h6 fw-semibold mb-2"><?= esc($p['teks_pertanyaan']) ?></h2>
+                    </div>
+                    <?php if ((int) $p['wajib_diisi'] === 1): ?><span class="badge text-bg-danger">Wajib</span><?php else: ?><span class="badge text-bg-secondary">Opsional</span><?php endif; ?>
+                </div>
+
+                <?php if (($p['tipe_jawaban'] ?? 'pilihan') === 'teks'): ?>
+                    <label class="form-label small text-secondary" for="jawaban_<?= (int) $p['id'] ?>">Jawaban uraian</label>
+                    <textarea class="form-control" id="jawaban_<?= (int) $p['id'] ?>" name="jawaban[<?= (int) $p['id'] ?>]" rows="4" maxlength="10000" <?= (int) $p['wajib_diisi'] === 1 ? 'required' : '' ?> placeholder="Tuliskan jawaban Anda..."></textarea>
+                <?php else: ?>
+                    <?php foreach ($p['pilihan'] as $o): ?>
+                        <label class="option">
+                            <input class="form-check-input mt-1" type="radio" name="jawaban[<?= (int) $p['id'] ?>]" value="<?= (int) $o['id'] ?>" <?= (int) $p['wajib_diisi'] === 1 ? 'required' : '' ?>>
+                            <span><?= esc($o['teks_pilihan']) ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                    <?php if (!$p['pilihan']): ?><div class="alert alert-warning mb-0">Pilihan jawaban belum tersedia. Hubungi Admin.</div><?php endif; ?>
+                <?php endif; ?>
+            </section>
+        <?php endforeach; ?>
+
+        <div class="panel p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div><strong>Periksa kembali jawaban Anda.</strong><div class="small text-secondary">Setelah dikirim, survei ini akan berstatus selesai dan tidak dapat diubah.</div></div>
+            <button class="btn btn-info text-white btn-lg px-4" type="submit" onclick="return confirmKirim(event)">Kirim Jawaban</button>
+        </div>
+    </form>
+</main>
+<script>
+function confirmKirim(event) {
+    if (!window.confirm('Kirim jawaban survei ini? Setelah dikirim, jawaban tidak dapat diubah.')) {
+        event.preventDefault();
+        return false;
+    }
+    return true;
+}
+</script>
+</body>
+</html>
