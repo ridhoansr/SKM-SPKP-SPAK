@@ -202,7 +202,7 @@ class SurveiPublik extends BaseController
 
             $sudahAdaJawaban = $db->table('jawaban')->where('pengisian_survei_id', $pengisianId)->countAllResults();
             if ($sudahAdaJawaban > 0) {
-                throw new \\RuntimeException('Pengisian sudah memiliki jawaban tersimpan dan perlu diperiksa Admin.');
+                throw new \RuntimeException('Pengisian sudah memiliki jawaban tersimpan dan perlu diperiksa Admin.');
             }
             foreach ($dataJawaban as $baris) {
                 $db->table('jawaban')->insert($baris);
