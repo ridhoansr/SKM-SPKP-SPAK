@@ -17,8 +17,12 @@
         .chart-placeholder{height:245px;position:relative;display:grid;place-items:center;background:repeating-linear-gradient(to bottom,#fff 0,#fff 48px,#edf2f7 49px,#fff 50px);border:1px dashed #d6e0eb;border-radius:12px;color:#8494a8}
         .chart-placeholder span{background:#fff;padding:8px 13px;border-radius:30px;border:1px solid #e5ebf2;font-size:.86rem}
         .footer{color:#7b8ba0}
-        .form-control:disabled{background:#edf3f8;color:#42546b;opacity:1}
+        .form-control:disabled,.form-select:disabled{background:#edf3f8;color:#42546b;opacity:1}
         .section-kicker{color:#078da8;font-size:.75rem;font-weight:800;letter-spacing:.12em}
+        .form-section{border:1px solid #e7edf4;border-radius:13px;padding:18px}
+        .survey-choice{border:1px solid #e2eaf2;border-radius:12px;padding:14px;height:100%;background:#fff}
+        .survey-choice:has(input:checked){border-color:#12bcd2;background:#f0fcfe}
+        .required:after{content:' *';color:#dc3545}
     </style>
 </head>
 <body>
@@ -60,23 +64,87 @@
             <?php if (!empty($pesanResi)): ?>
                 <div class="alert alert-<?= esc($pesanResi['tipe']) ?> mb-4" role="alert"><?= esc($pesanResi['teks']) ?></div>
             <?php endif; ?>
+            <?php $pesanForm = session()->getFlashdata('pesan_form'); ?>
+            <?php if (!empty($pesanForm)): ?>
+                <div class="alert alert-<?= esc($pesanForm['tipe']) ?> mb-4" role="alert"><?= esc($pesanForm['teks']) ?></div>
+            <?php endif; ?>
 
             <?php if (!empty($hasilResi)): ?>
-                <div class="border rounded-3 p-3 p-lg-4">
+                <form method="post" action="<?= site_url('survei/identitas') ?>" class="border rounded-3 p-3 p-lg-4">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi']) ?>">
                     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                        <h3 class="h6 fw-bold mb-0">Data Permohonan dari SIMAPAN</h3>
+                        <div><h3 class="h6 fw-bold mb-1">Identitas Responden</h3><small class="text-secondary">Data permohonan telah diverifikasi melalui SIMAPAN.</small></div>
                         <span class="badge text-bg-success">Resi terverifikasi</span>
                     </div>
-                    <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">No. Resi</label><input class="form-control" value="<?= esc($hasilResi['no_resi']) ?>" disabled></div>
-                        <div class="col-md-6"><label class="form-label">Nama Pemohon</label><input class="form-control" value="<?= esc($hasilResi['nama_pemohon']) ?>" disabled></div>
-                        <div class="col-md-6"><label class="form-label">Jenis Kelamin</label><input class="form-control" value="Diisi pada tahap identitas responden" disabled></div>
-                        <div class="col-md-6"><label class="form-label">Pendidikan</label><input class="form-control" value="Diisi pada tahap identitas responden" disabled></div>
-                        <div class="col-md-6"><label class="form-label">Pekerjaan</label><input class="form-control" value="Diisi pada tahap identitas responden" disabled></div>
-                        <div class="col-md-6"><label class="form-label">Jenis Perizinan</label><input class="form-control" value="<?= esc($hasilResi['nama_perizinan'] ?: $hasilResi['kode_izin'] ?: 'Tidak tersedia') ?>" disabled></div>
+
+                    <div class="form-section mb-3">
+                        <h4 class="h6 fw-bold mb-3">Data Pemohon</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label class="form-label">No. Resi</label><input class="form-control" value="<?= esc($hasilResi['no_resi']) ?>" disabled></div>
+                            <div class="col-md-6">
+                                <label for="nama_pemohon" class="form-label required">Nama Pemohon</label>
+                                <input class="form-control" id="nama_pemohon" name="nama_pemohon" value="<?= esc($hasilResi['nama_pemohon']) ?>" <?= $hasilResi['nama_pemohon'] !== '' ? 'readonly' : '' ?> required maxlength="200">
+                                <?php if ($hasilResi['nama_pemohon'] !== ''): ?><div class="form-text">Nama diambil dari SIMAPAN dan tidak dapat diubah.</div><?php else: ?><div class="form-text">Nama tidak tersedia dari SIMAPAN. Silakan lengkapi.</div><?php endif; ?>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gender_id" class="form-label required">Jenis Kelamin</label>
+                                <select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option>
+                                    <?php foreach (($opsiGender ?? []) as $o): ?><option value="<?= (int) $o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="pendidikan_id" class="form-label required">Pendidikan</label>
+                                <select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option>
+                                    <?php foreach (($opsiPendidikan ?? []) as $o): ?><option value="<?= (int) $o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="pekerjaan_id" class="form-label required">Pekerjaan</label>
+                                <select class="form-select" id="pekerjaan_id" name="pekerjaan_id" required><option value="">Pilih pekerjaan</option>
+                                    <?php foreach (($opsiPekerjaan ?? []) as $o): ?><option value="<?= (int) $o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6"><label class="form-label">Jenis Perizinan</label><input class="form-control" value="<?= esc($hasilResi['nama_perizinan'] ?: $hasilResi['kode_izin'] ?: 'Tidak tersedia') ?>" disabled></div>
+                        </div>
                     </div>
-                    <div class="alert alert-info mt-4 mb-0 small">Nomor resi telah ditemukan dan persetujuan SIMAPAN telah terpenuhi. Form identitas lanjutan dan penyimpanan submission akan dihubungkan pada tahap berikutnya setelah skema tabel jawaban aplikasi baru diverifikasi. Sektor dan Bidang tidak ditampilkan kepada responden.</div>
-                </div>
+
+                    <div class="form-section mb-3">
+                        <h4 class="h6 fw-bold mb-3">Pilih Survei</h4>
+                        <?php if (!empty($surveiTersedia)): ?>
+                            <div class="row g-2">
+                                <?php foreach ($surveiTersedia as $s): ?>
+                                    <div class="col-md-4"><label class="survey-choice d-block">
+                                        <span class="form-check"><input class="form-check-input" type="checkbox" name="survei[]" value="<?= esc($s['kode']) ?>" id="survei_<?= esc($s['kode']) ?>">
+                                        <span class="form-check-label fw-semibold" for="survei_<?= esc($s['kode']) ?>"><?= esc($s['kode']) ?></span></span>
+                                        <small class="d-block text-secondary mt-2"><?= esc($s['nama']) ?></small>
+                                    </label></div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="form-text mt-2">Anda dapat memilih satu, dua, atau ketiga jenis survei yang tersedia.</div>
+                        <?php else: ?>
+                            <div class="alert alert-warning mb-0">Belum ada survei yang aktif dan memiliki versi instrumen aktif. Admin perlu mengaktifkan jenis survei serta menerbitkan instrumennya terlebih dahulu.</div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="form-section mb-3">
+                        <h4 class="h6 fw-bold mb-3">Persetujuan dan Disclaimer</h4>
+                        <?php if (!empty($disclaimerAktif)): ?>
+                            <div class="border rounded-3 p-3 mb-3 bg-light" style="max-height:220px;overflow:auto;white-space:pre-line"><?= esc($disclaimerAktif['isi']) ?></div>
+                            <div class="form-check"><input class="form-check-input" type="checkbox" value="1" id="setuju_disclaimer" name="setuju_disclaimer" required>
+                                <label class="form-check-label" for="setuju_disclaimer">Saya telah membaca dan menyetujui disclaimer di atas.</label></div>
+                            <div class="form-text">Versi disclaimer <?= (int) $disclaimerAktif['nomor_versi'] ?>. Persetujuan dicatat satu kali untuk satu rangkaian submission.</div>
+                        <?php else: ?>
+                            <div class="alert alert-warning mb-0">Disclaimer belum tersedia atau belum diaktifkan oleh Admin. Pengiriman belum dapat dilakukan.</div>
+                        <?php endif; ?>
+                    </div>
+
+                    <?php $siapKirim = !empty($surveiTersedia) && !empty($disclaimerAktif); ?>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <small class="text-secondary">Sektor dan Bidang tidak diminta pada formulir publik.</small>
+                        <button class="btn btn-info btn-lg text-white px-4" type="submit" <?= !$siapKirim ? 'disabled' : '' ?>>Simpan Identitas dan Lanjutkan</button>
+                    </div>
+                </form>
             <?php endif; ?>
         </div>
     </section>
