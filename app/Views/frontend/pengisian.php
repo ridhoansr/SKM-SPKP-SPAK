@@ -71,7 +71,7 @@
 
         <div class="panel p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
             <div><strong>Periksa kembali jawaban Anda.</strong><div class="small text-secondary">Setelah dikirim, survei ini akan berstatus selesai dan tidak dapat diubah.</div></div>
-            <button class="btn btn-info text-white btn-lg px-4" type="submit" onclick="return confirmKirim(event)">Kirim Jawaban</button>
+            <button class="btn btn-info text-white btn-lg px-4" type="submit" >Kirim Jawaban</button>
         </div>
     </form>
 </main>
