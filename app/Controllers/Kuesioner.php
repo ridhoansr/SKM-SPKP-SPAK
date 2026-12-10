@@ -263,12 +263,12 @@ class Kuesioner extends BaseController
             $terkunci = $db->query('SELECT id, status FROM versi_instrumen WHERE id = ? FOR UPDATE', [$versiId])->getRowArray();
             if (!$terkunci || !in_array($terkunci['status'], ['DRAF', 'NONAKTIF'], true)
                 || $this->m->versiSudahDipakai($versiId) || $this->m->versiSudahMemilikiJawaban($versiId)) {
-                throw new \\RuntimeException('Versi sudah digunakan atau statusnya berubah.');
+                throw new \RuntimeException('Versi sudah digunakan atau statusnya berubah.');
             }
 
             (new LogAktivitasModel())->catat('HAPUS_VERSI', 'KUESIONER_' . ($kode ?: 'TIDAK_DIKETAHUI'), $v, null);
             $this->m->hapusVersi($versiId);
-            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            if (!$db->transStatus()) throw new \RuntimeException('Transaksi database gagal.');
             $db->transCommit();
             return $this->ok('Versi Kuesioner berhasil dihapus. Nomor versi berikutnya tetap berurutan.');
         } catch (Throwable $e) {
