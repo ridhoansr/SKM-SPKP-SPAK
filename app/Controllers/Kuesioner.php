@@ -225,7 +225,7 @@ class Kuesioner extends BaseController
                 $v,
                 ['versi_instrumen_id' => $versiId, 'status' => 'NONAKTIF', 'terkunci' => $memilikiJawaban]
             );
-            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            if (!$db->transStatus()) throw new \RuntimeException('Transaksi database gagal.');
             $db->transCommit();
 
             return $this->ok(
