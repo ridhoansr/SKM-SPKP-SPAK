@@ -183,6 +183,27 @@ class KuesionerModel extends Model
             ->countAllResults() > 0;
     }
 
+    /** Versi dianggap telah digunakan jika sudah direferensikan pengisian responden. */
+    public function versiSudahDipakai(int $versiId): bool
+    {
+        return $this->db->table('pengisian_survei')
+            ->where('versi_instrumen_id', $versiId)->countAllResults() > 0;
+    }
+
+    /** Hapus seluruh turunan versi; pemanggil wajib memastikan versi belum dipakai. */
+    public function hapusVersi(int $versiId): void
+    {
+        $pertanyaan = $this->db->table('pertanyaan')
+            ->select('id')->where('versi_instrumen_id', $versiId)->get()->getResultArray();
+
+        foreach ($pertanyaan as $p) {
+            $this->hapusPilihanPertanyaan((int) $p['id']);
+        }
+
+        $this->db->table('pertanyaan')->where('versi_instrumen_id', $versiId)->delete();
+        $this->db->table('versi_instrumen')->where('id', $versiId)->delete();
+    }
+
     public function pertanyaanSudahDipakai(int $id): bool
     {
         return $this->db->table('jawaban')
