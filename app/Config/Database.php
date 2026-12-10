@@ -66,6 +66,34 @@ class Database extends Config
         ],
     ];
 
+    /** Koneksi SIMAPAN Portal untuk data pemohon. */
+    public array $portal = [
+        'DSN' => '',
+        'hostname' => 'localhost',
+        'username' => '',
+        'password' => '',
+        'database' => 'simapan_portal',
+        'DBDriver' => 'MySQLi',
+        'DBPrefix' => '',
+        'pConnect' => false,
+        'DBDebug' => ENVIRONMENT !== 'production',
+        'charset' => 'utf8mb4',
+        'DBCollat' => 'utf8mb4_unicode_ci',
+        'swapPre' => '',
+        'encrypt' => false,
+        'compress' => false,
+        'strictOn' => true,
+        'failover' => [],
+        'port' => 3306,
+        'numberNative' => false,
+        'foundRows' => false,
+        'dateFormat' => [
+            'date' => 'Y-m-d',
+            'datetime' => 'Y-m-d H:i:s',
+            'time' => 'H:i:s',
+        ],
+    ];
+
     /** Koneksi khusus pengujian; tidak diarahkan ke database produksi. */
     public array $tests = [
         'DSN' => '',
@@ -111,6 +139,13 @@ class Database extends Config
             $nilai = env('database.simapan.' . $kunci);
             if ($nilai !== null) {
                 $this->simapan[$kunci] = $kunci === 'port' ? (int) $nilai : $nilai;
+            }
+        }
+
+        foreach (['hostname', 'username', 'password', 'database', 'DBDriver', 'port'] as $kunci) {
+            $nilai = env('database.portal.' . $kunci);
+            if ($nilai !== null) {
+                $this->portal[$kunci] = $kunci === 'port' ? (int) $nilai : $nilai;
             }
         }
 
