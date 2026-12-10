@@ -36,6 +36,7 @@ class Kuesioner extends BaseController
             'versi' => $versi, 'versi_aktif' => $detail,
             'pertanyaan' => $detail ? $this->m->daftarPertanyaan($vid) : [],
             'dapat_diedit' => $detail ? ($detail['status'] === 'DRAF' || ($detail['status'] === 'NONAKTIF' && !$this->m->versiSudahMemilikiJawaban($vid))) : false,
+            'dapat_dihapus' => $detail ? (in_array($detail['status'], ['DRAF', 'NONAKTIF'], true) && !$this->m->versiSudahDipakai($vid) && !$this->m->versiSudahMemilikiJawaban($vid)) : false,
         ]);
     }
 
@@ -238,6 +239,42 @@ class Kuesioner extends BaseController
             $db->transRollback();
             log_message('error', 'Batalkan publikasi Kuesioner: ' . $e->getMessage());
             return $this->gagal('Publikasi gagal dibatalkan. Periksa log aplikasi.', 500);
+        }
+    }
+
+    /** Menghapus versi uji/draft yang belum pernah direferensikan pengisian responden. */
+    public function hapusVersi(int $versiId)
+    {
+        $v = $this->m->versiById($versiId);
+        if (!$v) return $this->gagal('Versi Kuesioner tidak ditemukan.', 404);
+        if (!in_array($v['status'], ['DRAF', 'NONAKTIF'], true)) {
+            return $this->gagal('Versi AKTIF tidak dapat dihapus. Batalkan publikasi terlebih dahulu.', 422);
+        }
+        if ($this->m->versiSudahDipakai($versiId) || $this->m->versiSudahMemilikiJawaban($versiId)) {
+            return $this->gagal('Versi tidak dapat dihapus karena sudah memiliki histori pengisian atau jawaban responden.', 422);
+        }
+
+        $jenis = $this->m->jenisById((int) $v['jenis_survei_id']);
+        $kode = strtoupper((string) ($jenis['kode'] ?? ''));
+        $db = $this->m->koneksi();
+        $db->transBegin();
+        try {
+            // Periksa ulang di dalam transaksi sebelum menghapus agar tidak menghapus versi yang baru dipakai.
+            $terkunci = $db->query('SELECT id, status FROM versi_instrumen WHERE id = ? FOR UPDATE', [$versiId])->getRowArray();
+            if (!$terkunci || !in_array($terkunci['status'], ['DRAF', 'NONAKTIF'], true)
+                || $this->m->versiSudahDipakai($versiId) || $this->m->versiSudahMemilikiJawaban($versiId)) {
+                throw new \\RuntimeException('Versi sudah digunakan atau statusnya berubah.');
+            }
+
+            (new LogAktivitasModel())->catat('HAPUS_VERSI', 'KUESIONER_' . ($kode ?: 'TIDAK_DIKETAHUI'), $v, null);
+            $this->m->hapusVersi($versiId);
+            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            $db->transCommit();
+            return $this->ok('Versi Kuesioner berhasil dihapus. Nomor versi berikutnya tetap berurutan.');
+        } catch (Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Hapus versi Kuesioner: ' . $e->getMessage());
+            return $this->gagal('Versi gagal dihapus. Periksa log aplikasi.', 500);
         }
     }
 
