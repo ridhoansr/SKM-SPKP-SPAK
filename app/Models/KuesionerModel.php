@@ -28,6 +28,31 @@ class KuesionerModel extends Model
             ->where('id', $id)->get()->getRowArray();
     }
 
+    public function daftarKomponen(int $jenisId, bool $aktifSaja = false): array
+    {
+        $q = $this->db->table('komponen_penilaian')
+            ->where('jenis_survei_id', $jenisId)
+            ->orderBy('urutan')->orderBy('nama_komponen');
+        if ($aktifSaja) $q->where('aktif', 1);
+        return $q->get()->getResultArray();
+    }
+
+    public function komponenById(int $id): ?array
+    {
+        return $this->db->table('komponen_penilaian')->where('id', $id)->get()->getRowArray();
+    }
+
+    public function buatKomponen(array $data): int
+    {
+        $this->db->table('komponen_penilaian')->insert($data);
+        return (int) $this->db->insertID();
+    }
+
+    public function ubahKomponen(int $id, array $data): void
+    {
+        $this->db->table('komponen_penilaian')->where('id', $id)->update($data);
+    }
+
     public function daftarVersi(int $jenisId): array
     {
         return $this->db->table('versi_instrumen')
@@ -80,7 +105,7 @@ class KuesionerModel extends Model
     public function daftarPertanyaan(int $versiId): array
     {
         $rows = $this->db->table('pertanyaan')
-            ->select('id AS pertanyaan_id, versi_instrumen_id, kode_pertanyaan, teks_pertanyaan, tipe_jawaban, urutan, wajib_diisi AS wajib, aktif')
+            ->select('id AS pertanyaan_id, versi_instrumen_id, komponen_penilaian_id, nama_komponen_snapshot, kode_pertanyaan, teks_pertanyaan, tipe_jawaban, urutan, wajib_diisi AS wajib, aktif')
             ->where('versi_instrumen_id', $versiId)
             ->orderBy('urutan')->orderBy('id')->get()->getResultArray();
 
