@@ -76,10 +76,6 @@
 </div>
 </div>
 </section>
-<div class="survey-content-meta">
-<a href="<?= $tahapSebelumnyaId ? site_url('survei/isi/' . $tahapSebelumnyaId . '?resi=' . rawurlencode($resi)) : site_url('survei?resi=' . rawurlencode($resi) . '&tahap=identitas') ?>" class="survey-back-link">&larr; Kembali ke langkah sebelumnya</a>
-<div class="survey-version">Versi instrumen <?= (int) $pengisian['nomor_versi'] ?> · Nomor resi <?= esc($resi) ?></div>
-</div>
 <?php $pesanForm = session()->getFlashdata('pesan_form'); ?>
 <?php if (!empty($pesanForm)): ?><div class="alert alert-<?= esc($pesanForm['tipe']) ?> survey-alert" role="alert"><?= esc($pesanForm['teks']) ?></div><?php endif; ?>
 <form method="post" action="<?= site_url('survei/simpan/' . (int) $pengisian['id']) ?>" id="formPengisianSurvei">
