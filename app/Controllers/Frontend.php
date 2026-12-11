@@ -172,15 +172,19 @@ class Frontend extends BaseController
             $mobileServer = trim((string) ($portal['telepon_pemohon'] ?? ''));
             if ($mobileServer === '') $mobileServer = trim((string) ($permohonan['telepon_pemohon'] ?? ''));
 
-            $namaManual = trim((string) $this->request->getPost('nama_pemohon'));
-            $nama = $namaServer !== '' ? $namaServer : $namaManual;
+            // Nama pemohon wajib berasal dari SIMAPAN, bukan dari input browser.
+            $nama = $namaServer;
             $genderId = (int) $this->request->getPost('gender_id');
             $umurId = (int) $this->request->getPost('umur_id');
             $pendidikanId = (int) $this->request->getPost('pendidikan_id');
             $pekerjaanId = (int) $this->request->getPost('pekerjaan_id');
 
             $errors = [];
-            if ($nama === '' || mb_strlen($nama) > 200) $errors['nama_pemohon'] = 'Nama pemohon wajib diisi (maksimal 200 karakter).';
+            if ($nama === '' || mb_strlen($nama) > 200) $errors['nama_pemohon'] = 'Nama pemohon tidak tersedia dari SIMAPAN. Silakan hubungi petugas.';
+            $umurWajib = $db->table('master_umur')->where('aktif', 1)->countAllResults() > 0;
+            if ($umurWajib && $umurId < 1) {
+                $errors['umur_id'] = 'Umur wajib dipilih.';
+            }
             if ($umurId > 0 && !$db->table('master_umur')->where(['id' => $umurId, 'aktif' => 1])->countAllResults()) {
                 $errors['umur_id'] = 'Pilihan umur tidak tersedia atau sudah dinonaktifkan.';
             }
