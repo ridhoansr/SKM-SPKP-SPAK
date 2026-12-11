@@ -13,6 +13,10 @@
 #formIdentitas .form-control,#formIdentitas .form-select{height:48px;min-height:48px;padding-top:.625rem;padding-bottom:.625rem;box-sizing:border-box}
 #formIdentitas .form-text{min-height:1.25rem}
 #formIdentitas .form-label{margin-bottom:.5rem}
+#formIdentitas .respondent-info-box{height:100%;min-width:0;margin:0;padding:10px 14px 13px;border:1px solid #dce5ed;border-radius:16px;background:#fff;box-shadow:0 4px 14px rgba(16,59,105,.035)}
+#formIdentitas .respondent-info-box legend{float:none;width:auto;margin:0 0 7px;padding:0 5px;font-size:.92rem;font-weight:700;color:#243b53}
+#formIdentitas .respondent-info-box .form-control,#formIdentitas .respondent-info-box .form-select{border-radius:10px}
+#formIdentitas .respondent-info-box .form-control:disabled{background:#f8fbfe;color:#334155;opacity:1}
 #formIdentitas .survey-radio-option{min-height:52px;background:#f8fbfe;border-color:#e3ebf2!important;cursor:pointer;transition:border-color .15s,background .15s}
 #formIdentitas .survey-radio-option:has(input:checked){border-color:#1689c3!important;background:#eef8ff}
 #formIdentitas .survey-radio-option input{width:19px;height:19px;flex:0 0 auto}
@@ -65,9 +69,21 @@
 <form id="formIdentitas" method="post" action="<?= site_url('survei/identitas') ?>">
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>">
 <div class="row g-3 mb-4">
-<div class="col-md-6"><label class="form-label">Nomor Resi</label><input class="form-control" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>" disabled aria-disabled="true"></div>
-<div class="col-md-6"><label class="form-label">Nama Pemohon</label><input class="form-control" value="<?= esc($hasilResi['nama_pemohon'] ?? '') ?>" disabled aria-disabled="true"></div>
-<div class="col-12"><label class="form-label">Jenis Perizinan</label><input class="form-control" value="<?= esc(($hasilResi['nama_perizinan'] ?? '') ?: ($hasilResi['kode_izin'] ?? 'Tidak tersedia')) ?>" disabled aria-disabled="true"></div>
+<div class="col-md-6">
+<fieldset class="respondent-info-box">
+<legend>Nomor Resi</legend>
+<input class="form-control" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>" disabled aria-disabled="true">
+</fieldset></div>
+<div class="col-md-6">
+<fieldset class="respondent-info-box">
+<legend>Nama Pemohon</legend>
+<input class="form-control" value="<?= esc($hasilResi['nama_pemohon'] ?? '') ?>" disabled aria-disabled="true">
+</fieldset></div>
+<div class="col-12">
+<fieldset class="respondent-info-box">
+<legend>Jenis Perizinan</legend>
+<input class="form-control" value="<?= esc(($hasilResi['nama_perizinan'] ?? '') ?: ($hasilResi['kode_izin'] ?? 'Tidak tersedia')) ?>" disabled aria-disabled="true">
+</fieldset></div>
 <div class="col-12">
 <fieldset class="border rounded-4 p-3">
 <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-2 <?= !empty($opsiUmur) ? 'required' : '' ?>">Umur</legend>
@@ -87,9 +103,9 @@
 <?php endif; ?>
 </fieldset>
 </div>
-<div class="col-md-4"><label class="form-label required" for="gender_id">Jenis Kelamin</label><select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option><?php foreach(($opsiGender??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['gender_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
-<div class="col-md-4"><label class="form-label required" for="pendidikan_id">Pendidikan</label><select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option><?php foreach(($opsiPendidikan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['pendidikan_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
-<div class="col-md-4"><label class="form-label required" for="pekerjaan_id">Pekerjaan</label><select class="form-select" id="pekerjaan_id" name="pekerjaan_id" required><option value="">Pilih pekerjaan</option><?php foreach(($opsiPekerjaan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['pekerjaan_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-4"><fieldset class="respondent-info-box"><legend class="required">Jenis Kelamin</legend><select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option><?php foreach(($opsiGender??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['gender_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></fieldset></div>
+<div class="col-md-4"><fieldset class="respondent-info-box"><legend class="required">Pendidikan</legend><select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option><?php foreach(($opsiPendidikan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['pendidikan_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></fieldset></div>
+<div class="col-md-4"><fieldset class="respondent-info-box"><legend class="required">Pekerjaan</legend><select class="form-select" id="pekerjaan_id" name="pekerjaan_id" required><option value="">Pilih pekerjaan</option><?php foreach(($opsiPekerjaan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['pekerjaan_id'] ?? 0) === (int)$o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></fieldset></div>
 </div>
 <div class="border rounded-3 p-3 mb-4"><h3 class="h6 fw-bold mb-2">Persetujuan dan Disclaimer</h3>
 <?php if(!empty($disclaimerAktif)): ?>
