@@ -21,6 +21,21 @@ class Disclaimer extends BaseController
         return view('disclaimer/index', ['judul' => 'Disclaimer']);
     }
 
+    /** Halaman publik untuk membaca versi disclaimer yang sedang aktif. */
+    public function publik()
+    {
+        $versi = $this->db->table('versi_disclaimer')
+            ->select('nomor_versi, isi, dibuat_pada')
+            ->where('aktif', 1)
+            ->orderBy('nomor_versi', 'DESC')
+            ->get()->getRowArray();
+
+        return view('disclaimer/publik', [
+            'judul' => 'Disclaimer Survei DPMPTSP',
+            'versi' => $versi,
+        ]);
+    }
+
     public function daftar()
     {
         $items = $this->db->table('versi_disclaimer')
