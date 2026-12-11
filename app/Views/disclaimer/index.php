@@ -6,7 +6,7 @@
 </style>
 <?= $this->endSection() ?>
 <?= $this->section('konten') ?>
-<div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>Setiap perubahan isi disclaimer dibuat sebagai versi baru. Versi yang pernah digunakan untuk persetujuan responden tetap disimpan dan tidak dapat ditimpa.</div>
+<div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>Setiap perubahan isi disclaimer dibuat sebagai versi baru. Versi yang pernah digunakan untuk persetujuan responden tetap disimpan dan tidak dapat ditimpa. <a href="<?= site_url('disclaimer/publik') ?>" target="_blank" rel="noopener" class="alert-link">Lihat tampilan publik</a>.</div>
 <div class="row g-3">
  <div class="col-lg-5">
   <div class="card border-0 shadow-sm">
