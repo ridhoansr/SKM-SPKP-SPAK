@@ -26,14 +26,15 @@ class Frontend extends BaseController
         ];
 
         $resi = trim((string) $this->request->getGet('resi'));
+        $halamanSurvei = trim($this->request->getUri()->getPath(), '/') === 'survei';
         if ($resi === '') {
-            return view('frontend/dashboard', $data);
+            return $halamanSurvei ? view('frontend/akses_survei', ['judul' => 'Akses Survei DPMPTSP']) : view('frontend/dashboard', $data);
         }
 
         $data['resi'] = $resi;
         if (strlen($resi) > 20 || !preg_match('/^[A-Za-z0-9._\/-]+$/', $resi)) {
             $data['pesanResi'] = ['tipe' => 'danger', 'teks' => 'Format nomor resi tidak valid.'];
-            return view('frontend/dashboard', $data);
+            return view($halamanSurvei ? 'frontend/survei' : 'frontend/dashboard', $data);
         }
 
         try {
@@ -94,11 +95,24 @@ class Frontend extends BaseController
                     ->select('ps.id, ps.status, js.kode, js.nama, ps.mulai_pada, ps.selesai_pada')
                     ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
                     ->where('ps.submission_id', $submission['id'])
-                    ->orderBy('ps.id', 'ASC')->get()->getResultArray();
+                    ->orderBy('js.id', 'ASC')->get()->getResultArray();
                 $sudahDipilih = array_column($data['daftarPengisian'], 'kode');
                 $data['surveiTersedia'] = array_values(array_filter($data['surveiTersedia'], static function ($item) use ($sudahDipilih) {
                     return !in_array($item['kode'], $sudahDipilih, true);
                 }));
+            }
+
+            if ($halamanSurvei && $submission && !empty($data['daftarPengisian'])) {
+                foreach ($data['daftarPengisian'] as $tahap) {
+                    if ($tahap['status'] !== 'SELESAI') {
+                        return redirect()->to(site_url('survei/isi/' . (int) $tahap['id'] . '?resi=' . rawurlencode($resi)));
+                    }
+                }
+                return view('frontend/survei_selesai', [
+                    'judul' => 'Survei Selesai',
+                    'daftarPengisian' => $data['daftarPengisian'],
+                    'resi' => $resi,
+                ]);
             }
 
             $data['pesanResi'] = [
