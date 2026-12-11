@@ -54,11 +54,11 @@ class RespondenSurveiModel
     {
         $html = trim($html);
         if ($html === '') return '';
-        if (!class_exists(\\DOMDocument::class)) {
+        if (!class_exists('DOMDocument')) {
             return nl2br(esc(strip_tags($html)), false);
         }
 
-        $dokumen = new \\DOMDocument('1.0', 'UTF-8');
+        $dokumen = new \DOMDocument('1.0', 'UTF-8');
         $sebelumnya = libxml_use_internal_errors(true);
         $dokumen->loadHTML('<?xml encoding="UTF-8"><div id="wadah-disclaimer">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
         libxml_clear_errors();
@@ -67,10 +67,10 @@ class RespondenSurveiModel
         if (!$wadah) return nl2br(esc(strip_tags($html)), false);
 
         $tagDiizinkan = ['p','br','strong','b','em','i','u','s','ol','ul','li','h1','h2','h3','h4','blockquote','table','thead','tbody','tfoot','tr','td','th','a','hr'];
-        $bersihkanNode = function (\\DOMNode $induk) use (&$bersihkanNode, $tagDiizinkan): void {
+        $bersihkanNode = function (\DOMNode $induk) use (&$bersihkanNode, $tagDiizinkan): void {
             for ($anak = $induk->firstChild; $anak;) {
                 $berikut = $anak->nextSibling;
-                if ($anak instanceof \\DOMElement) {
+                if ($anak instanceof \DOMElement) {
                     $tag = strtolower($anak->tagName);
                     if (in_array($tag, ['script','style','iframe','object','embed','svg','math','form','input','button'], true)) {
                         $induk->removeChild($anak);
