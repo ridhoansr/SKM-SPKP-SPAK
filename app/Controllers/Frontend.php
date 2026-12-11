@@ -223,8 +223,6 @@ class Frontend extends BaseController
             foreach ($dbModel->surveiTersedia() as $s) {
                 if (!isset($tersedia[$s['kode']])) $tersedia[$s['kode']] = $s;
             }
-            if (!$tersedia && !$submissionAwal) $errors['survei'] = 'Belum ada survei aktif dengan instrumen yang diterbitkan.';
-
             $disclaimer = $dbModel->disclaimerAktif();
             if (!$disclaimer) $errors['disclaimer'] = 'Disclaimer belum tersedia atau belum diaktifkan oleh Admin.';
             if (!$sudahSetujuSebelumnya && (string) $this->request->getPost('setuju_disclaimer') !== '1') {
