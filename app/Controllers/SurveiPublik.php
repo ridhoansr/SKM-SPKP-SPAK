@@ -49,6 +49,19 @@ class SurveiPublik extends BaseController
             ->where('s.status', 'AKTIF')
             ->get()->getRowArray();
 
+        if ($pengisian) {
+            $tahapSebelumnyaBelumSelesai = $db->table('pengisian_survei ps')
+                ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
+                ->where('ps.submission_id', $pengisian['submission_id'])
+                ->where('js.id <', (int) $pengisian['jenis_survei_id'])
+                ->where('ps.status !=', 'SELESAI')
+                ->countAllResults();
+
+            if ($tahapSebelumnyaBelumSelesai > 0) {
+                return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
+            }
+        }
+
         if (!$pengisian) {
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Data pengisian tidak ditemukan.']);
@@ -277,8 +290,8 @@ class SurveiPublik extends BaseController
 
             $tahapBerikutnya = $db->table('pengisian_survei')
                 ->where('submission_id', $pengisian['submission_id'])
-                ->where('id >', $pengisianId)
-                ->orderBy('id', 'ASC')->get()->getRowArray();
+                ->where('jenis_survei_id >', (int) $pengisian['jenis_survei_id'])
+                ->orderBy('jenis_survei_id', 'ASC')->get()->getRowArray();
 
             if ($tahapBerikutnya) {
                 return redirect()->to(site_url('survei/isi/' . (int) $tahapBerikutnya['id'] . '?resi=' . rawurlencode($resi)))
