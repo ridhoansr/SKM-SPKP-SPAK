@@ -17,6 +17,7 @@ class Frontend extends BaseController
             'hasilResi' => null,
             'pesanResi' => null,
             'opsiGender' => [],
+            'opsiUmur' => [],
             'opsiPendidikan' => [],
             'opsiPekerjaan' => [],
             'surveiTersedia' => [],
@@ -84,15 +85,17 @@ class Frontend extends BaseController
 
             $lokal = new RespondenSurveiModel();
             $data['opsiGender'] = $lokal->opsiMaster('gender');
+            $data['opsiUmur'] = $lokal->opsiMaster('umur');
             $data['opsiPendidikan'] = $lokal->opsiMaster('pendidikan');
             $data['opsiPekerjaan'] = $lokal->opsiMaster('pekerjaan');
             $data['surveiTersedia'] = $lokal->surveiTersedia();
             $data['disclaimerAktif'] = $lokal->disclaimerAktif();
             $dbLokal = $lokal->koneksi();
             $submission = $dbLokal->table('responden r')
-                ->select('s.id, s.status, r.id AS responden_id, r.nama, r.mobile, r.nomor_resi, mg.nama AS jenis_kelamin, mp.nama AS pendidikan, mj.nama AS pekerjaan')
+                ->select('s.id, s.status, r.id AS responden_id, r.nama, r.mobile, r.nomor_resi, mu.nama AS umur, r.umur_snapshot, mg.nama AS jenis_kelamin, mp.nama AS pendidikan, mj.nama AS pekerjaan')
                 ->join('submission s', 's.responden_id = r.id')
                 ->join('master_gender mg', 'mg.id = r.gender_id', 'left')
+                ->join('master_umur mu', 'mu.id = r.umur_id', 'left')
                 ->join('master_pendidikan mp', 'mp.id = r.pendidikan_id', 'left')
                 ->join('master_pekerjaan mj', 'mj.id = r.pekerjaan_id', 'left')
                 ->where('r.nomor_resi', $resi)
@@ -172,11 +175,20 @@ class Frontend extends BaseController
             $namaManual = trim((string) $this->request->getPost('nama_pemohon'));
             $nama = $namaServer !== '' ? $namaServer : $namaManual;
             $genderId = (int) $this->request->getPost('gender_id');
+            $umurId = (int) $this->request->getPost('umur_id');
             $pendidikanId = (int) $this->request->getPost('pendidikan_id');
             $pekerjaanId = (int) $this->request->getPost('pekerjaan_id');
 
             $errors = [];
             if ($nama === '' || mb_strlen($nama) > 200) $errors['nama_pemohon'] = 'Nama pemohon wajib diisi (maksimal 200 karakter).';
+            if ($umurId > 0 && !$db->table('master_umur')->where(['id' => $umurId, 'aktif' => 1])->countAllResults()) {
+                $errors['umur_id'] = 'Pilihan umur tidak tersedia atau sudah dinonaktifkan.';
+            }
+
+            $umurMaster = $umurId > 0
+                ? $db->table('master_umur')->where(['id' => $umurId, 'aktif' => 1])->get()->getRowArray()
+                : null;
+
             foreach ([
                 'gender_id' => [$genderId, 'master_gender'],
                 'pendidikan_id' => [$pendidikanId, 'master_pendidikan'],
@@ -212,6 +224,8 @@ class Frontend extends BaseController
                     'nama' => $nama,
                     'mobile' => $mobileServer !== '' ? $mobileServer : null,
                     'gender_id' => $genderId,
+                    'umur_id' => $umurId > 0 ? $umurId : null,
+                    'umur_snapshot' => $umurMaster['nama'] ?? null,
                     'pendidikan_id' => $pendidikanId,
                     'pekerjaan_id' => $pekerjaanId,
                 ]);
