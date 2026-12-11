@@ -133,7 +133,7 @@ class Frontend extends BaseController
         return view($halamanSurvei ? 'frontend/survei' : 'frontend/dashboard', $data);
     }
 
-    /** Menyimpan identitas dan membuat pengisian untuk survei yang dipilih. */
+    /** Menyimpan identitas dan menetapkan rangkaian survei aktif beserta versi instrumennya. */
     public function simpanIdentitas()
     {
         $resi = trim((string) $this->request->getPost('resi'));
