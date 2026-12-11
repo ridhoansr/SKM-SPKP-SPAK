@@ -103,9 +103,10 @@ class Master extends BaseController
             ->orderBy('id', 'ASC')->get()->getResultArray();
 
         foreach ($items as &$item) {
-            $item['status_instrumen'] = $this->db->table('versi_instrumen')
+            $versiTerakhir = $this->db->table('versi_instrumen')
                 ->select('status')->where('jenis_survei_id', $item['id'])
-                ->orderBy('nomor_versi', 'DESC')->get()->getRow('status') ?? 'BELUM ADA';
+                ->orderBy('nomor_versi', 'DESC')->get()->getRowArray();
+            $item['status_instrumen'] = $versiTerakhir['status'] ?? 'BELUM ADA';
         }
         unset($item);
 
