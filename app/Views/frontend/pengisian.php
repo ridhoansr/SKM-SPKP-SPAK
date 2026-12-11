@@ -82,9 +82,6 @@
 </div>
 <?php $pesanForm = session()->getFlashdata('pesan_form'); ?>
 <?php if (!empty($pesanForm)): ?><div class="alert alert-<?= esc($pesanForm['tipe']) ?> survey-alert" role="alert"><?= esc($pesanForm['teks']) ?></div><?php endif; ?>
-"<?= $tahapSebelumnyaId ? site_url('survei/isi/' . $tahapSebelumnyaId . '?resi=' . rawurlencode($resi)) : site_url('survei?resi=' . rawurlencode($resi) . '&tahap=identitas') ?>" class="text-decoration-none small">&larr; Kembali ke langkah sebelumnya</a><div class="survey-kicker mt-3">FORMULIR RESPONDEN</div><h1 class="h3 survey-title mt-1"><?= esc($pengisian['nama']) ?> (<?= esc($pengisian['kode']) ?>)</h1><p class="text-secondary mb-0">Versi instrumen <?= (int) $pengisian['nomor_versi'] ?> · Nomor resi <?= esc($resi) ?></p></div>
-<?php $pesanForm = session()->getFlashdata('pesan_form'); ?>
-<?php if (!empty($pesanForm)): ?><div class="alert alert-<?= esc($pesanForm['tipe']) ?> survey-alert" role="alert"><?= esc($pesanForm['teks']) ?></div><?php endif; ?>
 <form method="post" action="<?= site_url('survei/simpan/' . (int) $pengisian['id']) ?>" id="formPengisianSurvei">
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($resi) ?>">
 <?php foreach ($pertanyaan as $i => $p): ?>
