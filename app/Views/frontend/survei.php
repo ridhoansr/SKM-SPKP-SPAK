@@ -26,6 +26,8 @@
 <?php if(!empty($pesanResi)): ?><div class="alert alert-<?= esc($pesanResi['tipe']) ?>"><?= esc($pesanResi['teks']) ?></div><?php endif; ?>
 <?php if(empty($hasilResi)): ?>
 <form method="get" action="<?= site_url('survei') ?>" class="row g-2"><div class="col-md-9"><label class="form-label" for="resi">Nomor Resi SIMAPAN</label><input class="form-control form-control-lg" id="resi" name="resi" value="<?= esc($resi ?? '') ?>" maxlength="20" required></div><div class="col-md-3 d-flex align-items-end"><button class="btn btn-info btn-lg text-white w-100">Periksa Resi</button></div></form>
+<?php elseif (($statusSubmission ?? null) === 'DIARSIPKAN'): ?>
+<div class="alert alert-warning mb-0">Rangkaian survei pada nomor resi ini telah diarsipkan dan tidak dapat dilanjutkan. Silakan hubungi petugas.</div>
 <?php else: ?>
 <form method="post" action="<?= site_url('survei/identitas') ?>">
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>">
