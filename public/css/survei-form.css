@@ -50,3 +50,33 @@ body{background:linear-gradient(145deg,#f5f9fe 0%,#edf4fb 100%);color:var(--sv-i
 #formIdentitas .form-label{font-weight:650;color:#263b53}
 #formIdentitas .form-check-input{border-color:#9bb0c5}
 #formIdentitas .form-check-input:checked{background-color:#087fb8;border-color:#087fb8}
+
+
+/* Penyempurnaan header dan posisi pilihan jawaban */
+.survey-hero-centered{text-align:center}
+.survey-hero-centered .progress{margin-left:auto;margin-right:auto}
+.survey-hero-centered>.d-flex{margin-left:auto;margin-right:auto}
+.survey-option{
+    min-height:104px;
+    box-sizing:border-box;
+    padding:12px 10px;
+    justify-content:center;
+    align-items:center;
+    gap:9px;
+}
+.survey-option-mark{margin:0;flex:0 0 31px}
+.survey-option-text{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:1.4em;
+    line-height:1.4;
+    text-align:center;
+    margin:0;
+}
+@media(max-width:767.98px){
+    .survey-hero-centered{min-height:0}
+    .survey-main-heading{font-size:clamp(1.55rem,6vw,2.1rem)}
+    .survey-main-subtitle{font-size:.9rem}
+    .survey-option{min-height:96px;padding:11px 7px;gap:8px}
+}
