@@ -42,7 +42,7 @@
 <div class="alert alert-danger mb-0">Nomor resi belum berhasil diverifikasi. Silakan buka kembali tautan survei yang memuat nomor resi dari SIMAPAN.</div>
 <?php elseif (($statusSubmission ?? null) === 'DIARSIPKAN'): ?>
 <div class="alert alert-warning mb-0">Rangkaian survei pada nomor resi ini telah diarsipkan dan tidak dapat dilanjutkan. Silakan hubungi petugas.</div>
-<?php elseif (!empty($sudahAdaSubmission) && ($statusSubmission ?? '') === 'AKTIF'): ?>
+<?php elseif (!empty($sudahAdaSubmission) && ($statusSubmission ?? '') === 'AKTIF' && empty($bolehUbahIdentitas)): ?>
 <div class="survey-respondent-card mb-4">
 <div class="survey-kicker">STEP 01 · IDENTITAS RESPONDEN</div>
 <h3 class="h5 fw-bold mb-3">Identitas yang telah tersimpan</h3>
@@ -76,7 +76,7 @@
 <?php foreach ($opsiUmur as $i => $o): ?>
 <div class="col-12 col-md-6">
 <label class="survey-radio-option d-flex align-items-center gap-2 border rounded-3 p-3 h-100">
-<input class="form-check-input mt-0" type="radio" name="umur_id" value="<?= (int) $o['id'] ?>" required>
+<input class="form-check-input mt-0" type="radio" name="umur_id" value="<?= (int) $o['id'] ?>" <?= (int) ($identitasTersimpan['umur_id'] ?? 0) === (int) $o['id'] ? 'checked' : '' ?> required>
 <span><?= esc($o['nama']) ?></span>
 </label>
 </div>
@@ -87,14 +87,14 @@
 <?php endif; ?>
 </fieldset>
 </div>
-<div class="col-md-4"><label class="form-label required" for="gender_id">Jenis Kelamin</label><select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option><?php foreach(($opsiGender??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
-<div class="col-md-4"><label class="form-label required" for="pendidikan_id">Pendidikan</label><select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option><?php foreach(($opsiPendidikan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
-<div class="col-md-4"><label class="form-label required" for="pekerjaan_id">Pekerjaan</label><select class="form-select" id="pekerjaan_id" name="pekerjaan_id" required><option value="">Pilih pekerjaan</option><?php foreach(($opsiPekerjaan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-4"><label class="form-label required" for="gender_id">Jenis Kelamin</label><select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option><?php foreach(($opsiGender??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['gender_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-4"><label class="form-label required" for="pendidikan_id">Pendidikan</label><select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option><?php foreach(($opsiPendidikan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['pendidikan_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
+<div class="col-md-4"><label class="form-label required" for="pekerjaan_id">Pekerjaan</label><select class="form-select" id="pekerjaan_id" name="pekerjaan_id" required><option value="">Pilih pekerjaan</option><?php foreach(($opsiPekerjaan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>" <?= (int) ($identitasTersimpan['pekerjaan_id'] ?? 0) === (int) $o['id'] ? 'selected' : '' ?>><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
 </div>
 <div class="border rounded-3 p-3 mb-4"><h3 class="h6 fw-bold mb-2">Persetujuan dan Disclaimer</h3>
 <?php if(!empty($disclaimerAktif)): ?>
 <div class="border rounded-3 bg-light p-3 mb-3 disclaimer-content"><?= $disclaimerAktif['isi_aman'] ?? esc($disclaimerAktif['isi']) ?></div>
-<div class="form-check"><input class="form-check-input" type="checkbox" value="1" id="setuju_disclaimer" name="setuju_disclaimer" required><label class="form-check-label" for="setuju_disclaimer">Saya telah membaca dan menyetujui seluruh isi disclaimer di atas.</label></div>
+<div class="form-check"><input class="form-check-input" type="checkbox" value="1" id="setuju_disclaimer" name="setuju_disclaimer" <?= !empty($sudahSetujuDisclaimer) ? 'checked disabled' : 'required' ?>><label class="form-check-label" for="setuju_disclaimer">Saya telah membaca dan menyetujui seluruh isi disclaimer di atas.</label></div>
 <?php else: ?><div class="alert alert-warning mb-0">Disclaimer belum tersedia atau belum diaktifkan oleh Admin.</div><?php endif; ?>
 </div>
 <?php if(empty($surveiTersedia)): ?><div class="alert alert-warning">Belum ada jenis survei aktif dengan instrumen yang telah diterbitkan.</div><?php endif; ?>
