@@ -15,6 +15,7 @@ $routes->get('survei', 'Frontend::index');
 $routes->post('survei/identitas', 'Frontend::simpanIdentitas');
 $routes->get('survei/isi/(:num)', 'SurveiPublik::isi/$1');
 $routes->post('survei/simpan/(:num)', 'SurveiPublik::simpan/$1');
+$routes->get('disclaimer/publik', 'Disclaimer::publik');
 
 // Autentikasi berada pada halaman tersendiri.
 $routes->get('masuk', 'Auth::index');
