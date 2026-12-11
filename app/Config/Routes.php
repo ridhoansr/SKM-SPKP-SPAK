@@ -46,6 +46,8 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->group('master', ['filter' => 'auth:ADMIN'], static function ($routes) {
         $routes->get('/', 'Master::index');
         $routes->get('(:segment)/daftar', 'Master::daftar/$1');
+        $routes->get('jenis-survei/daftar', 'Master::daftarJenisSurvei');
+        $routes->post('jenis-survei/status/(:num)', 'Master::ubahStatusJenisSurvei/$1');
         $routes->post('(:segment)/simpan', 'Master::simpan/$1');
         $routes->post('(:segment)/status/(:num)', 'Master::ubahStatus/$1/$2');
         $routes->post('(:segment)/hapus/(:num)', 'Master::hapus/$1/$2');
