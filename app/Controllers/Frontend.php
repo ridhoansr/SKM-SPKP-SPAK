@@ -219,7 +219,7 @@ class Frontend extends BaseController
             foreach ($dbModel->surveiTersedia() as $s) {
                 if (!isset($tersedia[$s['kode']])) $tersedia[$s['kode']] = $s;
             }
-            if (!$tersedia) $errors['survei'] = 'Belum ada survei aktif dengan instrumen yang diterbitkan.';
+            if (!$tersedia && !$submissionAwal) $errors['survei'] = 'Belum ada survei aktif dengan instrumen yang diterbitkan.';
 
             $disclaimer = $dbModel->disclaimerAktif();
             if (!$disclaimer) $errors['disclaimer'] = 'Disclaimer belum tersedia atau belum diaktifkan oleh Admin.';
@@ -319,7 +319,9 @@ class Frontend extends BaseController
         } catch (Throwable $e) {
             if ($transaksiMulai) $db->transRollback();
             log_message('error', 'Simpan identitas responden publik: ' . $e->getMessage());
-            $pesan = str_contains($e->getMessage(), 'sudah pernah dimulai') || str_contains($e->getMessage(), 'diarsipkan')
+            $pesan = str_contains($e->getMessage(), 'sudah pernah dimulai')
+                || str_contains($e->getMessage(), 'diarsipkan')
+                || str_contains($e->getMessage(), 'Identitas tidak dapat diubah')
                 ? $e->getMessage()
                 : 'Data belum dapat disimpan. Periksa kembali data atau hubungi petugas.';
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
