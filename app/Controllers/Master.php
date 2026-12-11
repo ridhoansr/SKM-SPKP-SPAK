@@ -94,6 +94,58 @@ class Master extends BaseController
             if(!$this->db->transStatus())throw new \RuntimeException('Transaksi gagal.');$this->db->transCommit();return $this->berhasil('Data berhasil dihapus.');
         }catch(Throwable $e){$this->db->transRollback();log_message('error','Hapus master: '.$e->getMessage());return $this->gagal('Data tidak dapat dihapus.',500);}
     }
+    public function daftarJenisSurvei()
+    {
+        if (!$this->db->tableExists('jenis_survei')) return $this->gagal('Tabel jenis_survei belum tersedia.', 409);
+        $items = $this->db->table('jenis_survei')
+            ->select('id, kode, nama, aktif')
+            ->whereIn('kode', ['SKM', 'SPKP', 'SPAK'])
+            ->orderBy('id', 'ASC')->get()->getResultArray();
+
+        foreach ($items as &$item) {
+            $item['status_instrumen'] = $this->db->table('versi_instrumen')
+                ->select('status')->where('jenis_survei_id', $item['id'])
+                ->orderBy('nomor_versi', 'DESC')->get()->getRow('status') ?? 'BELUM ADA';
+        }
+        unset($item);
+
+        return $this->berhasil('Status jenis survei berhasil dimuat.', ['items' => $items]);
+    }
+
+    public function ubahStatusJenisSurvei(int $id)
+    {
+        if (!$this->db->tableExists('jenis_survei')) return $this->gagal('Tabel jenis_survei belum tersedia.', 409);
+        $lama = $this->db->table('jenis_survei')->where('id', $id)
+            ->whereIn('kode', ['SKM', 'SPKP', 'SPAK'])->get()->getRowArray();
+        if (!$lama) return $this->gagal('Jenis survei tidak ditemukan.', 404);
+
+        $aktif = (int) $lama['aktif'] === 1 ? 0 : 1;
+        if ($aktif === 1) {
+            $versiAktif = $this->db->table('versi_instrumen')
+                ->where('jenis_survei_id', $id)->where('status', 'AKTIF')->countAllResults();
+            if (!$versiAktif) return $this->gagal('Jenis survei belum dapat diaktifkan karena belum memiliki instrumen berstatus AKTIF.', 422);
+        }
+
+        $this->db->transBegin();
+        try {
+            $this->db->table('jenis_survei')->where('id', $id)->update(['aktif' => $aktif]);
+            $baru = $this->db->table('jenis_survei')->where('id', $id)->get()->getRowArray();
+            (new LogAktivitasModel())->catat(
+                $aktif ? 'AKTIFKAN_JENIS_SURVEI' : 'NONAKTIFKAN_JENIS_SURVEI',
+                'MASTER_JENIS_SURVEI',
+                $this->ringkas($lama),
+                $this->ringkas($baru)
+            );
+            if (!$this->db->transStatus()) throw new \RuntimeException('Transaksi gagal.');
+            $this->db->transCommit();
+            return $this->berhasil($aktif ? 'Jenis survei berhasil diaktifkan.' : 'Jenis survei berhasil dinonaktifkan.');
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+            log_message('error', 'Ubah status jenis survei: ' . $e->getMessage());
+            return $this->gagal('Status jenis survei gagal diperbarui.', 500);
+        }
+    }
+
     private function konfig(string $jenis):?array{return $this->master[$jenis]??null;}
     private function ringkas(?array $a):?array{if($a===null)return null;unset($a['created_at'],$a['updated_at'],$a['dibuat_pada'],$a['diperbarui_pada']);return $a;}
     private function berhasil(string $pesan,array $data=[]){$data['csrf']=csrf_hash();return $this->response->setJSON(['status'=>true,'pesan'=>$pesan,'data'=>$data,'validasi'=>null]);}
