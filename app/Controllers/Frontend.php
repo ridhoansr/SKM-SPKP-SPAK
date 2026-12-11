@@ -90,12 +90,17 @@ class Frontend extends BaseController
             $data['disclaimerAktif'] = $lokal->disclaimerAktif();
             $dbLokal = $lokal->koneksi();
             $submission = $dbLokal->table('responden r')
-                ->select('s.id, s.status')
+                ->select('s.id, s.status, r.id AS responden_id, r.nama, r.mobile, r.nomor_resi, mg.nama AS jenis_kelamin, mp.nama AS pendidikan, mj.nama AS pekerjaan')
                 ->join('submission s', 's.responden_id = r.id')
+                ->join('master_gender mg', 'mg.id = r.gender_id', 'left')
+                ->join('master_pendidikan mp', 'mp.id = r.pendidikan_id', 'left')
+                ->join('master_pekerjaan mj', 'mj.id = r.pekerjaan_id', 'left')
                 ->where('r.nomor_resi', $resi)
                 ->get()->getRowArray();
             $data['sudahAdaSubmission'] = (bool) $submission;
             $data['statusSubmission'] = $submission['status'] ?? null;
+            $data['identitasTersimpan'] = $submission ?: null;
+            $langkahDiminta = (string) $this->request->getGet('tahap');
             if ($submission) {
                 $data['daftarPengisian'] = $dbLokal->table('pengisian_survei ps')
                     ->select('ps.id, ps.status, js.kode, js.nama, ps.mulai_pada, ps.selesai_pada')
@@ -108,7 +113,7 @@ class Frontend extends BaseController
                 }));
             }
 
-            if ($halamanSurvei && $submission && $submission['status'] === 'AKTIF' && !empty($data['daftarPengisian'])) {
+            if ($halamanSurvei && $submission && $submission['status'] === 'AKTIF' && !empty($data['daftarPengisian']) && $langkahDiminta !== 'identitas') {
                 foreach ($data['daftarPengisian'] as $tahap) {
                     if ($tahap['status'] !== 'SELESAI') {
                         return redirect()->to(site_url('survei/isi/' . (int) $tahap['id'] . '?resi=' . rawurlencode($resi)));
