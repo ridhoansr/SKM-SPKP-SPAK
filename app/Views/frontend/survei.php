@@ -45,7 +45,7 @@
 <div class="row g-3">
 <div class="col-md-6"><div class="respondent-field"><span>Nama responden</span><strong><?= esc($identitasTersimpan['nama'] ?? '-') ?></strong></div></div>
 <div class="col-md-6"><div class="respondent-field"><span>Nomor resi</span><strong><?= esc($identitasTersimpan['nomor_resi'] ?? $resi) ?></strong></div></div>
-<div class="col-md-4"><div class="respondent-field"><span>Jenis kelamin</span><strong><?= esc($identitasTersimpan['jenis_kelamin'] ?? '-') ?></strong></div></div>
+<div class="col-md-4"><div class="respondent-field"><span>Jenis kelamin</span><strong><?= esc($identitasTersimpan['jenis_kelamin'] ?? '-') ?></strong></div></div><div class="col-md-4"><div class="respondent-field"><span>Umur</span><strong><?= esc($identitasTersimpan['umur_snapshot'] ?? $identitasTersimpan['umur'] ?? 'Belum diisi') ?></strong></div></div>
 <div class="col-md-4"><div class="respondent-field"><span>Pendidikan</span><strong><?= esc($identitasTersimpan['pendidikan'] ?? '-') ?></strong></div></div>
 <div class="col-md-4"><div class="respondent-field"><span>Pekerjaan</span><strong><?= esc($identitasTersimpan['pekerjaan'] ?? '-') ?></strong></div></div>
 </div>
@@ -62,6 +62,25 @@
 <div class="col-md-6"><label class="form-label">Nomor Resi</label><input class="form-control" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>" disabled aria-disabled="true"><div class="form-text">Nomor resi diverifikasi melalui tautan SIMAPAN dan tidak dapat diubah.</div></div>
 <div class="col-md-6"><label class="form-label required" for="nama_pemohon">Nama Pemohon</label><input class="form-control" id="nama_pemohon" name="nama_pemohon" value="<?= esc($hasilResi['nama_pemohon'] ?? '') ?>" <?= !empty($hasilResi['nama_pemohon'])?'readonly':'' ?> required maxlength="200"><?php if(empty($hasilResi['nama_pemohon'])): ?><div class="form-text">Nama tidak tersedia dari SIMAPAN, silakan lengkapi.</div><?php endif; ?></div>
 <div class="col-md-6"><label class="form-label required" for="gender_id">Jenis Kelamin</label><select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option><?php foreach(($opsiGender??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
+<div class="col-12">
+<fieldset class="border rounded-4 p-3">
+<legend class="float-none w-auto px-2 fs-6 fw-semibold mb-2">Umur</legend>
+<?php if (!empty($opsiUmur)): ?>
+<div class="row g-2">
+<?php foreach ($opsiUmur as $o): ?>
+<div class="col-12 col-md-6">
+<label class="d-flex align-items-center gap-2 border rounded-3 p-3 h-100">
+<input class="form-check-input mt-0" type="radio" name="umur_id" value="<?= (int) $o['id'] ?>">
+<span><?= esc($o['nama']) ?></span>
+</label>
+</div>
+<?php endforeach; ?>
+</div>
+<?php else: ?>
+<div class="text-secondary small">Pilihan umur belum tersedia. Isian ini dikosongkan sementara dan dapat dikelola Admin melalui Master Umur Responden.</div>
+<?php endif; ?>
+</fieldset>
+</div>
 <div class="col-md-6"><label class="form-label required" for="pendidikan_id">Pendidikan</label><select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option><?php foreach(($opsiPendidikan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
 <div class="col-md-6"><label class="form-label required" for="pekerjaan_id">Pekerjaan</label><select class="form-select" id="pekerjaan_id" name="pekerjaan_id" required><option value="">Pilih pekerjaan</option><?php foreach(($opsiPekerjaan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
 <div class="col-md-6"><label class="form-label">Jenis Perizinan</label><input class="form-control" value="<?= esc(($hasilResi['nama_perizinan'] ?? '') ?: ($hasilResi['kode_izin'] ?? 'Tidak tersedia')) ?>" readonly></div>
