@@ -53,7 +53,7 @@ class SurveiPublik extends BaseController
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Data pengisian tidak ditemukan.']);
         }
-        if (!in_array($pengisian['status'], ['BELUM_MULAI', 'SEDANG_DIISI'], true)) {
+        if (!in_array($pengisian['status'], ['BELUM_MULAI', 'SEDANG_DIISI', 'SELESAI'], true)) {
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
         }
 
