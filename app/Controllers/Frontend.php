@@ -27,6 +27,9 @@ class Frontend extends BaseController
 
         $resi = trim((string) $this->request->getGet('resi'));
         $halamanSurvei = trim($this->request->getUri()->getPath(), '/') === 'survei';
+        if ($resi !== '' && !$halamanSurvei) {
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
+        }
         if ($resi === '') {
             return $halamanSurvei ? view('frontend/akses_survei', ['judul' => 'Akses Survei DPMPTSP']) : view('frontend/dashboard', $data);
         }
