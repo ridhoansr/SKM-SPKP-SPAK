@@ -72,7 +72,7 @@
 <?php else: ?><div class="alert alert-warning mb-0">Disclaimer belum tersedia atau belum diaktifkan oleh Admin.</div><?php endif; ?>
 </div>
 <?php if(empty($surveiTersedia)): ?><div class="alert alert-warning">Belum ada jenis survei aktif dengan instrumen yang telah diterbitkan.</div><?php endif; ?>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($surveiTersedia)||empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($surveiTersedia)||empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
 </form>
 <?php endif; ?>
 </section>
