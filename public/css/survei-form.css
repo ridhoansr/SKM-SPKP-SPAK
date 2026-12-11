@@ -20,7 +20,7 @@ body{background:linear-gradient(145deg,#f5f9fe 0%,#edf4fb 100%);color:var(--sv-i
 .survey-question-code{display:block;margin-bottom:7px;color:#1685c7;font-size:10px;font-weight:800;letter-spacing:1.2px}
 .survey-question-text{margin:0;color:var(--sv-ink);font:700 15px/1.55 "Plus Jakarta Sans",Inter,sans-serif}
 .survey-required{flex:0 0 auto;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:800;letter-spacing:.2px}
-.survey-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.survey-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .survey-option{position:relative;display:flex;min-width:0;min-height:94px;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:11px 7px;border:1px solid #e0e9f3;border-radius:13px;background:#f9fbfe;text-align:center;cursor:pointer;transition:all .2s ease}
 .survey-option:hover{transform:translateY(-2px);border-color:#83bde5;background:#f3f9ff}
 .survey-option input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -42,3 +42,11 @@ body{background:linear-gradient(145deg,#f5f9fe 0%,#edf4fb 100%);color:var(--sv-i
 @media(max-width:767.98px){.survey-shell{padding-left:14px;padding-right:14px}.survey-hero{border-radius:18px;padding:23px!important}.survey-question{padding:17px 15px;border-radius:15px}.survey-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.survey-option{min-height:88px;padding:9px 5px}.survey-option-text{font-size:10px}.survey-actions{align-items:stretch}.survey-actions>*{width:100%}.btn-survey{width:100%}.survey-question-head{gap:8px}}
 @media(max-width:380px){.survey-options{grid-template-columns:repeat(2,minmax(0,1fr))}.survey-step-label{font-size:9px!important}}
 @media(prefers-reduced-motion:reduce){.survey-question,.survey-option,.btn-survey{transition:none}}
+
+/* Konsistensi form identitas responden */
+.panel{border:1px solid var(--sv-line);border-radius:20px;background:#fff;box-shadow:0 12px 32px rgba(18,59,115,.06)}
+#formIdentitas .form-control,#formIdentitas .form-select{border:1px solid #d6e2ef;border-radius:12px;background:#fbfdff}
+#formIdentitas .form-control:focus,#formIdentitas .form-select:focus{border-color:#1685d8;box-shadow:0 0 0 3px rgba(22,133,216,.12)}
+#formIdentitas .form-label{font-weight:650;color:#263b53}
+#formIdentitas .form-check-input{border-color:#9bb0c5}
+#formIdentitas .form-check-input:checked{background-color:#087fb8;border-color:#087fb8}
