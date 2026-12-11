@@ -19,6 +19,6 @@
 <p class="text-secondary mb-4">Pengisian Survei Kepuasan Masyarakat, Survei Persepsi Kualitas Pelayanan, dan Survei Persepsi Anti Korupsi dilakukan melalui aplikasi SIMAPAN.</p>
 <div class="alert alert-info text-start"><strong>Petunjuk akses</strong><ol class="mb-0 mt-2"><li>Masuk ke aplikasi SIMAPAN menggunakan akun Anda.</li><li>Buka permohonan perizinan yang telah disetujui.</li><li>Gunakan tautan atau tombol survei pada permohonan untuk memulai pengisian.</li></ol></div>
 <a class="btn btn-login btn-lg mt-2" href="https://simapan.kalselprov.go.id/main/login" target="_blank" rel="noopener">LOGIN SIMAPAN <span aria-hidden="true">↗</span></a>
-<div class="small text-secondary mt-3">Akses survei menggunakan nomor resi permohonan SIMAPAN.</div>
+<div class="small text-secondary mt-3">Akses survei menggunakan nomor resi permohonan SIMAPAN.</div><div class="small mt-3"><a href="<?= site_url('disclaimer/publik') ?>" target="_blank" rel="noopener">Baca Disclaimer Survei</a></div>
 </section></main><footer class="footer text-center small py-4">DPMPTSP Provinsi Kalimantan Selatan</footer>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"></body></html>
