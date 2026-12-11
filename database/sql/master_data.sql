@@ -2,6 +2,23 @@
 -- Backup database sebelum eksekusi. CREATE TABLE IF NOT EXISTS tidak menimpa tabel/data yang sudah ada.
 -- Struktur diselaraskan dengan database aktual: id, nama, aktif, dibuat_pada, diperbarui_pada. Sektor memakai bidang_id.
 
+-- Master umur sengaja tidak diisi otomatis; Admin mengelola pilihan melalui aplikasi.
+CREATE TABLE IF NOT EXISTS master_umur (
+ id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+ nama VARCHAR(150) NOT NULL,
+ urutan INT UNSIGNED NOT NULL DEFAULT 1,
+ aktif TINYINT(1) NOT NULL DEFAULT 1,
+ dibuat_pada DATETIME NULL,
+ diperbarui_pada DATETIME NULL,
+ PRIMARY KEY(id),
+ UNIQUE KEY uq_master_umur_nama(nama),
+ KEY idx_master_umur_aktif_urutan(aktif,urutan)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Kolom umur responden ditambahkan melalui migration:
+-- 2026-12-11-000001_TambahMasterUmurResponden.php
+-- umur_id dan umur_snapshot bersifat nullable agar data lama tetap aman.
+
 CREATE TABLE IF NOT EXISTS master_gender (
  id INT UNSIGNED NOT NULL AUTO_INCREMENT, nama VARCHAR(150) NOT NULL, aktif TINYINT(1) NOT NULL DEFAULT 1,
  dibuat_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, diperbarui_pada DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
