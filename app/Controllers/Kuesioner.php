@@ -396,11 +396,11 @@ class Kuesioner extends BaseController
         try {
             $terkunci = $db->query('SELECT id FROM komponen_penilaian WHERE id = ? AND jenis_survei_id = ? FOR UPDATE', [$id, (int) $jenis['jenis_survei_id']])->getRowArray();
             if (!$terkunci || $this->m->komponenSudahDipakai($id)) {
-                throw new \\RuntimeException('Komponen sudah digunakan atau tidak tersedia.');
+                throw new \RuntimeException('Komponen sudah digunakan atau tidak tersedia.');
             }
             $this->m->hapusKomponen($id);
             (new LogAktivitasModel())->catat('HAPUS_KOMPONEN_PENILAIAN', 'KUESIONER_' . strtoupper($kode), $komponen, null);
-            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            if (!$db->transStatus()) throw new \RuntimeException('Transaksi database gagal.');
             $db->transCommit();
             return $this->ok('Komponen berhasil dihapus.');
         } catch (Throwable $e) {
