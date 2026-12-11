@@ -25,6 +25,8 @@ class Kuesioner extends BaseController
         $jenis = $this->m->jenisByKode($kode);
         if (!$jenis) return $this->gagal('Master jenis survei belum tersedia.', 409);
 
+        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
+
         $versi = $this->m->daftarVersi((int) $jenis['jenis_survei_id']);
         $vid = (int) $this->request->getGet('versi_id');
         if (!$vid && $versi) $vid = (int) $versi[0]['versi_instrumen_id'];
@@ -318,10 +320,23 @@ class Kuesioner extends BaseController
         }
     }
 
+    public function daftarKomponen(string $kode)
+    {
+        $jenis = $this->m->jenisByKode(strtoupper($kode));
+        if (!$jenis) return $this->gagal('Jenis survei tidak dikenal.', 404);
+        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) {
+            return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
+        }
+        return $this->ok('Komponen berhasil dimuat.', [
+            'komponen' => $this->m->daftarKomponen((int) $jenis['jenis_survei_id']),
+        ]);
+    }
+
     public function simpanKomponen(string $kode)
     {
         $jenis = $this->m->jenisByKode(strtoupper($kode));
         if (!$jenis) return $this->gagal('Jenis survei tidak dikenal.', 404);
+        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
 
         $id = (int) $this->request->getPost('id');
         $nama = trim((string) $this->request->getPost('nama_komponen'));
@@ -362,9 +377,43 @@ class Kuesioner extends BaseController
         }
     }
 
+    public function hapusKomponen(string $kode, int $id)
+    {
+        $jenis = $this->m->jenisByKode(strtoupper($kode));
+        if (!$jenis) return $this->gagal('Jenis survei tidak dikenal.', 404);
+        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
+
+        $komponen = $this->m->komponenById($id);
+        if (!$komponen || (int) $komponen['jenis_survei_id'] !== (int) $jenis['jenis_survei_id']) {
+            return $this->gagal('Komponen tidak ditemukan pada jenis survei ini.', 404);
+        }
+        if ($this->m->komponenSudahDipakai($id)) {
+            return $this->gagal('Komponen sudah digunakan oleh pertanyaan. Komponen tidak dapat dihapus; silakan nonaktifkan agar histori tetap terjaga.', 422);
+        }
+
+        $db = $this->m->koneksi();
+        $db->transBegin();
+        try {
+            $terkunci = $db->query('SELECT id FROM komponen_penilaian WHERE id = ? AND jenis_survei_id = ? FOR UPDATE', [$id, (int) $jenis['jenis_survei_id']])->getRowArray();
+            if (!$terkunci || $this->m->komponenSudahDipakai($id)) {
+                throw new \\RuntimeException('Komponen sudah digunakan atau tidak tersedia.');
+            }
+            $this->m->hapusKomponen($id);
+            (new LogAktivitasModel())->catat('HAPUS_KOMPONEN_PENILAIAN', 'KUESIONER_' . strtoupper($kode), $komponen, null);
+            if (!$db->transStatus()) throw new \\RuntimeException('Transaksi database gagal.');
+            $db->transCommit();
+            return $this->ok('Komponen berhasil dihapus.');
+        } catch (Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Hapus komponen penilaian: ' . $e->getMessage());
+            return $this->gagal('Komponen gagal dihapus. Periksa log aplikasi.', 500);
+        }
+    }
+
     public function statusKomponen(string $kode, int $id)
     {
         $jenis = $this->m->jenisByKode(strtoupper($kode));
+        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
         $komponen = $this->m->komponenById($id);
         if (!$jenis || !$komponen || (int) $komponen['jenis_survei_id'] !== (int) $jenis['jenis_survei_id']) {
             return $this->gagal('Komponen tidak ditemukan.', 404);
