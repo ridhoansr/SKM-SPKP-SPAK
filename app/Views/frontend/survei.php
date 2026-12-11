@@ -4,6 +4,7 @@
 <title><?= esc($judul ?? 'Survei DPMPTSP') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <style>
+.survey-respondent-card{background:#fff;border:1px solid #dceaf3;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(16,59,105,.045)}.respondent-field{height:100%;min-height:68px;padding:12px 14px;border:1px solid #e5edf4;border-radius:12px;background:#f8fbfe;display:flex;flex-direction:column;gap:5px}.respondent-field span{font-size:.75rem;color:#718096;font-weight:600}.respondent-field strong{color:#183d63;font-size:.92rem;font-weight:700;overflow-wrap:anywhere}
 :root{--navy:#103b69;--cyan:#13b9d1}body{background:#f3f7fb;color:#172b46}.topbar{background:#fff;border-top:4px solid var(--cyan);box-shadow:0 2px 14px #12395b12}
 .shell{max-width:1120px;margin:auto}.hero{background:linear-gradient(115deg,#fff,#f8fcff);border:1px solid #e5edf5;border-radius:20px;box-shadow:0 10px 30px #153a5b08;position:relative;overflow:hidden}
 .kicker{color:#1787b7;letter-spacing:.16em;font-size:.75rem;font-weight:800}.step{font-size:.78rem;font-weight:700;color:#8b98a8}.step.active{color:#176ca3}.step.done{color:#15956a}
@@ -36,6 +37,23 @@
 <form method="get" action="<?= site_url('survei') ?>" class="row g-2"><div class="col-md-9"><label class="form-label" for="resi">Nomor Resi SIMAPAN</label><input class="form-control" id="resi" name="resi" value="<?= esc($resi ?? '') ?>" maxlength="20" required></div><div class="col-md-3 d-flex align-items-end"><button class="btn-survey btn-survey-primary w-100">Periksa Resi</button></div></form>
 <?php elseif (($statusSubmission ?? null) === 'DIARSIPKAN'): ?>
 <div class="alert alert-warning mb-0">Rangkaian survei pada nomor resi ini telah diarsipkan dan tidak dapat dilanjutkan. Silakan hubungi petugas.</div>
+<?php elseif (!empty($sudahAdaSubmission) && ($statusSubmission ?? '') === 'AKTIF' && (string) service('request')->getGet('tahap') === 'identitas'): ?>
+<div class="survey-respondent-card mb-4">
+<div class="survey-kicker">STEP 01 · IDENTITAS RESPONDEN</div>
+<h3 class="h5 fw-bold mb-3">Identitas yang telah tersimpan</h3>
+<div class="row g-3">
+<div class="col-md-6"><div class="respondent-field"><span>Nama responden</span><strong><?= esc($identitasTersimpan['nama'] ?? '-') ?></strong></div></div>
+<div class="col-md-6"><div class="respondent-field"><span>Nomor resi</span><strong><?= esc($identitasTersimpan['nomor_resi'] ?? $resi) ?></strong></div></div>
+<div class="col-md-4"><div class="respondent-field"><span>Jenis kelamin</span><strong><?= esc($identitasTersimpan['jenis_kelamin'] ?? '-') ?></strong></div></div>
+<div class="col-md-4"><div class="respondent-field"><span>Pendidikan</span><strong><?= esc($identitasTersimpan['pendidikan'] ?? '-') ?></strong></div></div>
+<div class="col-md-4"><div class="respondent-field"><span>Pekerjaan</span><strong><?= esc($identitasTersimpan['pekerjaan'] ?? '-') ?></strong></div></div>
+</div>
+<div class="d-flex justify-content-between mt-4 gap-2 flex-wrap">
+<a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a>
+<?php $langkahPertama = $daftarPengisian[0] ?? null; ?>
+<?php if ($langkahPertama): ?><a href="<?= site_url('survei/isi/' . (int) $langkahPertama['id'] . '?resi=' . rawurlencode($resi)) ?>" class="btn-survey btn-survey-primary text-decoration-none">Lanjut →</a><?php endif; ?>
+</div>
+</div>
 <?php else: ?>
 <form id="formIdentitas" method="post" action="<?= site_url('survei/identitas') ?>">
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>">
