@@ -53,6 +53,16 @@ class KuesionerModel extends Model
         $this->db->table('komponen_penilaian')->where('id', $id)->update($data);
     }
 
+    public function komponenSudahDipakai(int $id): bool
+    {
+        return $this->db->table('pertanyaan')->where('komponen_penilaian_id', $id)->countAllResults() > 0;
+    }
+
+    public function hapusKomponen(int $id): void
+    {
+        $this->db->table('komponen_penilaian')->where('id', $id)->delete();
+    }
+
     public function daftarVersi(int $jenisId): array
     {
         return $this->db->table('versi_instrumen')
@@ -122,7 +132,7 @@ class KuesionerModel extends Model
     public function pertanyaanById(int $id, ?int $versiId = null): ?array
     {
         $q = $this->db->table('pertanyaan')
-            ->select('id AS pertanyaan_id, versi_instrumen_id, kode_pertanyaan, teks_pertanyaan, tipe_jawaban, urutan, wajib_diisi AS wajib, aktif')
+            ->select('id AS pertanyaan_id, versi_instrumen_id, komponen_penilaian_id, nama_komponen_snapshot, kode_pertanyaan, teks_pertanyaan, tipe_jawaban, urutan, wajib_diisi AS wajib, aktif')
             ->where('id', $id);
         if ($versiId !== null) $q->where('versi_instrumen_id', $versiId);
         $p = $q->get()->getRowArray();
