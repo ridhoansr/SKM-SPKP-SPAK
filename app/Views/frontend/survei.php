@@ -24,6 +24,9 @@
 <section class="panel p-3 p-md-4 p-lg-5">
 <div class="kicker mb-2">STEP 01</div><h2 class="h4 fw-bold mb-1">Identitas Umum</h2><p class="text-secondary mb-4">Lengkapi data responden sebelum melanjutkan ke pengisian survei.</p>
 <?php if(!empty($pesanResi)): ?><div class="alert alert-<?= esc($pesanResi['tipe']) ?>"><?= esc($pesanResi['teks']) ?></div><?php endif; ?>
+<?php if(empty($hasilResi)): ?>
+<form method="get" action="<?= site_url('survei') ?>" class="row g-2"><div class="col-md-9"><label class="form-label" for="resi">Nomor Resi SIMAPAN</label><input class="form-control form-control-lg" id="resi" name="resi" value="<?= esc($resi ?? '') ?>" maxlength="20" required></div><div class="col-md-3 d-flex align-items-end"><button class="btn btn-info btn-lg text-white w-100">Periksa Resi</button></div></form>
+<?php else: ?>
 <form method="post" action="<?= site_url('survei/identitas') ?>">
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>">
 <div class="row g-3 mb-4">
@@ -39,6 +42,8 @@
 </div>
 <?php if(empty($surveiTersedia)): ?><div class="alert alert-warning">Belum ada jenis survei aktif dengan instrumen yang telah diterbitkan.</div><?php endif; ?>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><small class="text-secondary">Survei yang ditampilkan ditentukan oleh status aktif Admin.</small><button class="btn btn-info btn-lg text-white px-5" type="submit" <?= empty($surveiTersedia)||empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
-</form></section>
+</form>
+<?php endif; ?>
+</section>
 <footer class="text-center text-secondary small py-4">DPMPTSP Provinsi Kalimantan Selatan · Sistem Survei Pelayanan</footer>
 </main></body></html>
