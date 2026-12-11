@@ -29,8 +29,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->group('kuesioner', ['filter' => 'auth:ADMIN'], static function ($routes) {
         $routes->get('/', 'Kuesioner::index');
         $routes->get('(:segment)/data', 'Kuesioner::data/$1');
+        $routes->get('(:segment)/komponen', 'Kuesioner::daftarKomponen/$1');
         $routes->post('(:segment)/komponen/simpan', 'Kuesioner::simpanKomponen/$1');
         $routes->post('(:segment)/komponen/status/(:num)', 'Kuesioner::statusKomponen/$1/$2');
+        $routes->post('(:segment)/komponen/hapus/(:num)', 'Kuesioner::hapusKomponen/$1/$2');
         $routes->post('(:segment)/versi/buat', 'Kuesioner::buatVersi/$1');
         $routes->post('pertanyaan/simpan/(:num)', 'Kuesioner::simpanPertanyaan/$1');
         $routes->post('pertanyaan/hapus/(:num)', 'Kuesioner::hapusPertanyaan/$1');
