@@ -22,6 +22,7 @@ class Frontend extends BaseController
             'surveiTersedia' => [],
             'disclaimerAktif' => null,
             'sudahAdaSubmission' => false,
+            'statusSubmission' => null,
             'daftarPengisian' => [],
         ];
 
@@ -94,6 +95,7 @@ class Frontend extends BaseController
                 ->where('r.nomor_resi', $resi)
                 ->get()->getRowArray();
             $data['sudahAdaSubmission'] = (bool) $submission;
+            $data['statusSubmission'] = $submission['status'] ?? null;
             if ($submission) {
                 $data['daftarPengisian'] = $dbLokal->table('pengisian_survei ps')
                     ->select('ps.id, ps.status, js.kode, js.nama, ps.mulai_pada, ps.selesai_pada')
@@ -106,7 +108,7 @@ class Frontend extends BaseController
                 }));
             }
 
-            if ($halamanSurvei && $submission && !empty($data['daftarPengisian'])) {
+            if ($halamanSurvei && $submission && $submission['status'] === 'AKTIF' && !empty($data['daftarPengisian'])) {
                 foreach ($data['daftarPengisian'] as $tahap) {
                     if ($tahap['status'] !== 'SELESAI') {
                         return redirect()->to(site_url('survei/isi/' . (int) $tahap['id'] . '?resi=' . rawurlencode($resi)));
@@ -119,7 +121,9 @@ class Frontend extends BaseController
                 ]);
             }
 
-            $data['pesanResi'] = [
+            $data['pesanResi'] = $submission && $submission['status'] !== 'AKTIF'
+                ? ['tipe' => 'warning', 'teks' => 'Rangkaian survei pada nomor resi ini telah diarsipkan dan tidak dapat dilanjutkan. Silakan hubungi petugas.']
+                : [
                 'tipe' => $namaPemohon === '' ? 'warning' : 'success',
                 'teks' => $namaPemohon === ''
                     ? 'Permohonan ditemukan dan disetujui. Nama pemohon perlu dilengkapi secara manual.'
