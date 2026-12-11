@@ -29,7 +29,7 @@ class SurveiPublik extends BaseController
     {
         $resi = trim((string) $this->request->getGet('resi'));
         if (!$this->verifikasiResi($resi)) {
-            return redirect()->to(site_url('/'))->with('pesan_form', [
+            return redirect()->to(site_url('survei'))->with('pesan_form', [
                 'tipe' => 'danger', 'teks' => 'Nomor resi tidak valid atau permohonan belum disetujui SIMAPAN.',
             ]);
         }
@@ -47,15 +47,15 @@ class SurveiPublik extends BaseController
             ->get()->getRowArray();
 
         if (!$pengisian) {
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Data pengisian tidak ditemukan.']);
         }
         if ($pengisian['status'] === 'SELESAI') {
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'info', 'teks' => 'Survei ini sudah selesai diisi.']);
         }
         if (!in_array($pengisian['status'], ['BELUM_MULAI', 'SEDANG_DIISI'], true)) {
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)));
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
         }
 
         $pertanyaan = $db->table('pertanyaan')
@@ -74,9 +74,24 @@ class SurveiPublik extends BaseController
         unset($p);
 
         if (!$pertanyaan) {
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'warning', 'teks' => 'Instrumen belum memiliki pertanyaan aktif. Hubungi Admin.']);
         }
+
+        $tahapan = $db->table('pengisian_survei ps')
+            ->select('ps.id, ps.status, js.kode, js.nama')
+            ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
+            ->where('ps.submission_id', $pengisian['submission_id'])
+            ->orderBy('js.id', 'ASC')->get()->getResultArray();
+        $indeksTahap = 0;
+        foreach ($tahapan as $i => $tahap) {
+            if ((int) $tahap['id'] === $pengisianId) {
+                $indeksTahap = $i;
+                break;
+            }
+        }
+        $jumlahTahap = count($tahapan);
+        $nomorTahap = $indeksTahap + 2;
 
         if ($pengisian['status'] === 'BELUM_MULAI') {
             $db->table('pengisian_survei')->where('id', $pengisianId)->update([
@@ -90,6 +105,9 @@ class SurveiPublik extends BaseController
             'pengisian' => $pengisian,
             'pertanyaan' => $pertanyaan,
             'resi' => $resi,
+            'tahapan' => $tahapan,
+            'nomorTahap' => $nomorTahap,
+            'jumlahTahap' => $jumlahTahap,
         ]);
     }
 
@@ -98,7 +116,7 @@ class SurveiPublik extends BaseController
     {
         $resi = trim((string) $this->request->getPost('resi'));
         if (!$this->verifikasiResi($resi)) {
-            return redirect()->to(site_url('/'))->with('pesan_form', [
+            return redirect()->to(site_url('survei'))->with('pesan_form', [
                 'tipe' => 'danger', 'teks' => 'Nomor resi tidak valid atau permohonan belum disetujui SIMAPAN.',
             ]);
         }
@@ -112,11 +130,11 @@ class SurveiPublik extends BaseController
             ->get()->getRowArray();
 
         if (!$pengisian || $pengisian['status_submission'] !== 'AKTIF') {
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Pengisian tidak ditemukan atau sudah diarsipkan.']);
         }
         if ($pengisian['status'] === 'SELESAI') {
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'info', 'teks' => 'Survei ini sudah selesai dan tidak dapat diubah.']);
         }
 
@@ -217,8 +235,8 @@ class SurveiPublik extends BaseController
             if (!$db->transStatus()) throw new \RuntimeException('Penyimpanan jawaban gagal.');
             $db->transCommit();
 
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
-                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Jawaban ' . $pengisian['kode'] . ' berhasil disimpan. Terima kasih atas partisipasi Anda.']);
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
+                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Jawaban ' . $pengisian['kode'] . ' berhasil disimpan. Melanjutkan ke tahap berikutnya.']);
         } catch (Throwable $e) {
             $db->transRollback();
             log_message('error', 'Simpan jawaban publik: ' . $e->getMessage());
