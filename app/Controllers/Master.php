@@ -5,7 +5,7 @@ use App\Models\LogAktivitasModel;
 use CodeIgniter\Database\BaseConnection;
 use Throwable;
 
-/** CRUD AJAX enam master data. */
+/** CRUD AJAX master data aplikasi. */
 class Master extends BaseController
 {
     private BaseConnection $db;
