@@ -94,6 +94,11 @@ class Disclaimer extends BaseController
             ->orderBy('nomor_versi', 'DESC')
             ->get()->getResultArray();
 
+        foreach ($items as &$item) {
+            $item['isi_aman'] = $this->bersihkanIsi((string) $item['isi']);
+        }
+        unset($item);
+
         return $this->ok('Riwayat disclaimer berhasil dimuat.', ['items' => $items]);
     }
 
