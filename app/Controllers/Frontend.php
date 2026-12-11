@@ -100,7 +100,6 @@ class Frontend extends BaseController
             $data['sudahAdaSubmission'] = (bool) $submission;
             $data['statusSubmission'] = $submission['status'] ?? null;
             $data['identitasTersimpan'] = $submission ?: null;
-            $langkahDiminta = (string) $this->request->getGet('tahap');
             if ($submission) {
                 $data['daftarPengisian'] = $dbLokal->table('pengisian_survei ps')
                     ->select('ps.id, ps.status, js.kode, js.nama, ps.mulai_pada, ps.selesai_pada')
@@ -111,19 +110,20 @@ class Frontend extends BaseController
                 $data['surveiTersedia'] = array_values(array_filter($data['surveiTersedia'], static function ($item) use ($sudahDipilih) {
                     return !in_array($item['kode'], $sudahDipilih, true);
                 }));
-            }
 
-            if ($halamanSurvei && $submission && $submission['status'] === 'AKTIF' && !empty($data['daftarPengisian']) && $langkahDiminta !== 'identitas') {
-                foreach ($data['daftarPengisian'] as $tahap) {
-                    if ($tahap['status'] !== 'SELESAI') {
-                        return redirect()->to(site_url('survei/isi/' . (int) $tahap['id'] . '?resi=' . rawurlencode($resi)));
-                    }
+                $surveiBelumSelesai = array_values(array_filter(
+                    $data['daftarPengisian'],
+                    static fn ($tahap) => $tahap['status'] !== 'SELESAI'
+                ));
+                $data['tahapBerikutnya'] = $surveiBelumSelesai[0] ?? null;
+
+                if ($halamanSurvei && $submission['status'] === 'AKTIF' && !$data['tahapBerikutnya'] && !empty($data['daftarPengisian'])) {
+                    return view('frontend/survei_selesai', [
+                        'judul' => 'Survei Selesai',
+                        'daftarPengisian' => $data['daftarPengisian'],
+                        'resi' => $resi,
+                    ]);
                 }
-                return view('frontend/survei_selesai', [
-                    'judul' => 'Survei Selesai',
-                    'daftarPengisian' => $data['daftarPengisian'],
-                    'resi' => $resi,
-                ]);
             }
 
             $data['pesanResi'] = $submission && $submission['status'] !== 'AKTIF'
