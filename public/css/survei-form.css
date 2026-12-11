@@ -1,0 +1,44 @@
+/* Desain form survei publik - adaptasi visual DPMPTSP Survey 3.2.6 */
+:root{--sv-navy:#123b73;--sv-navy2:#0b2854;--sv-blue:#1769b0;--sv-cyan:#16b9e8;--sv-ink:#172b4d;--sv-muted:#5d7089;--sv-line:#dce7f3}
+body{background:linear-gradient(145deg,#f5f9fe 0%,#edf4fb 100%);color:var(--sv-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.topbar{background:linear-gradient(105deg,var(--sv-navy2),var(--sv-navy));box-shadow:0 8px 24px rgba(18,59,115,.13)}
+.brand-mark{border-radius:15px!important;background:linear-gradient(145deg,var(--sv-cyan),#168acb)!important;box-shadow:0 7px 18px rgba(22,185,232,.25)}
+.survey-shell{max-width:1040px!important}
+.survey-hero{position:relative;overflow:hidden;border:1px solid var(--sv-line);border-radius:24px;background:linear-gradient(145deg,#fff,#f7fbff);box-shadow:0 18px 48px rgba(18,59,115,.08)}
+.survey-hero:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--sv-navy),var(--sv-blue),var(--sv-cyan))}
+.survey-hero:after{content:"";position:absolute;width:190px;height:190px;right:-85px;top:-115px;border:1px solid rgba(22,185,232,.2);border-radius:50%;box-shadow:0 0 0 20px rgba(22,185,232,.035),0 0 0 42px rgba(22,185,232,.025);pointer-events:none}
+.survey-hero h1{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;line-height:1.2}
+.survey-hero .progress{height:8px;border-radius:20px;background:#e6eef8;overflow:hidden}
+.survey-hero .progress-bar{border-radius:20px;box-shadow:0 0 12px rgba(22,185,232,.3)}
+.survey-kicker{color:#1685c7;font-size:.68rem;font-weight:800;letter-spacing:1.7px}
+.survey-title{font-family:"Plus Jakarta Sans",Inter,sans-serif;color:var(--sv-navy);font-weight:800}
+.survey-instructions{border:1px solid #d9eafa;border-radius:14px;background:#f1f8ff;color:#365674;padding:15px 18px;line-height:1.65}
+.survey-question{position:relative;min-width:0;margin:16px 0!important;padding:20px 21px;border:1px solid var(--sv-line);border-radius:17px;background:linear-gradient(145deg,#fff,#fcfdff);box-shadow:0 5px 18px rgba(24,67,116,.045);transition:border-color .2s,box-shadow .2s,transform .2s}
+.survey-question:focus-within{border-color:#9bc9eb;box-shadow:0 8px 24px rgba(22,105,176,.08)}
+.survey-question-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:13px}
+.survey-question-number{display:inline-grid;place-items:center;width:29px;height:29px;flex:0 0 29px;margin-right:9px;border-radius:9px;background:#eaf4ff;color:var(--sv-blue);font:800 12px "Plus Jakarta Sans",sans-serif;vertical-align:middle}
+.survey-question-code{display:block;margin-bottom:7px;color:#1685c7;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.survey-question-text{margin:0;color:var(--sv-ink);font:700 15px/1.55 "Plus Jakarta Sans",Inter,sans-serif}
+.survey-required{flex:0 0 auto;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:800;letter-spacing:.2px}
+.survey-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.survey-option{position:relative;display:flex;min-width:0;min-height:94px;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:11px 7px;border:1px solid #e0e9f3;border-radius:13px;background:#f9fbfe;text-align:center;cursor:pointer;transition:all .2s ease}
+.survey-option:hover{transform:translateY(-2px);border-color:#83bde5;background:#f3f9ff}
+.survey-option input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.survey-option-mark{display:grid;place-items:center;width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:#eaf1f8;color:#234b77;font:800 13px "Plus Jakarta Sans",sans-serif;transition:all .2s}
+.survey-option-text{color:#263b53;font-size:11px;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.survey-option:has(input:checked){border-color:#1685d8;background:#edf7ff;box-shadow:0 0 0 3px rgba(22,133,216,.08)}
+.survey-option:has(input:checked) .survey-option-mark{background:linear-gradient(145deg,#1769b0,#16b9e8);color:#fff;box-shadow:0 4px 10px rgba(22,105,176,.2)}
+.survey-option:has(input:focus-visible){outline:3px solid rgba(22,133,216,.22);outline-offset:2px}
+.survey-answer-text{min-height:125px;border:1px solid #d6e2ef;border-radius:13px;background:#fbfdff;padding:13px 15px;color:var(--sv-ink);line-height:1.65;resize:vertical}
+.survey-answer-text:focus{border-color:#1685d8;background:#fff;box-shadow:0 0 0 3px rgba(22,133,216,.12)}
+.survey-actions{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.survey-actions-panel{border:1px solid var(--sv-line);border-radius:18px;background:#fff;box-shadow:0 9px 26px rgba(18,59,115,.06)}
+.btn-survey{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 25px;border:0;border-radius:999px;background:linear-gradient(100deg,var(--sv-navy),#087fb8);color:#fff;font:750 13px Inter,sans-serif;box-shadow:0 7px 18px rgba(18,59,115,.18);transition:transform .2s,filter .2s,box-shadow .2s}
+.btn-survey:hover,.btn-survey:focus{transform:translateY(-2px);filter:brightness(1.07);color:#fff;box-shadow:0 10px 23px rgba(18,59,115,.23)}
+.btn-survey-primary{background:linear-gradient(100deg,#087baf,#13b4d9)}
+.btn-survey-light{border:1px solid #dce7f3;background:#edf3fa;color:#174c80;box-shadow:none}
+.btn-survey-light:hover,.btn-survey-light:focus{background:#e2effb;color:var(--sv-navy)}
+.survey-alert{border:1px solid #d9eafa;border-radius:14px}
+@media(max-width:767.98px){.survey-shell{padding-left:14px;padding-right:14px}.survey-hero{border-radius:18px;padding:23px!important}.survey-question{padding:17px 15px;border-radius:15px}.survey-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.survey-option{min-height:88px;padding:9px 5px}.survey-option-text{font-size:10px}.survey-actions{align-items:stretch}.survey-actions>*{width:100%}.btn-survey{width:100%}.survey-question-head{gap:8px}}
+@media(max-width:380px){.survey-options{grid-template-columns:repeat(2,minmax(0,1fr))}.survey-step-label{font-size:9px!important}}
+@media(prefers-reduced-motion:reduce){.survey-question,.survey-option,.btn-survey{transition:none}}
