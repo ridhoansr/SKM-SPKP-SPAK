@@ -183,6 +183,14 @@ class Frontend extends BaseController
             $pendidikanId = (int) $this->request->getPost('pendidikan_id');
             $pekerjaanId = (int) $this->request->getPost('pekerjaan_id');
 
+            $submissionAwal = $db->table('submission s')
+                ->select('s.id, s.status')
+                ->join('responden r', 'r.id = s.responden_id')
+                ->where('r.nomor_resi', $resi)->get()->getRowArray();
+            $sudahSetujuSebelumnya = $submissionAwal
+                ? $db->table('persetujuan_disclaimer')->where('submission_id', $submissionAwal['id'])->countAllResults() > 0
+                : false;
+
             $errors = [];
             if ($nama === '' || mb_strlen($nama) > 200) $errors['nama_pemohon'] = 'Nama pemohon tidak tersedia dari SIMAPAN. Silakan hubungi petugas.';
             $umurWajib = $db->table('master_umur')->where('aktif', 1)->countAllResults() > 0;
@@ -215,7 +223,7 @@ class Frontend extends BaseController
 
             $disclaimer = $dbModel->disclaimerAktif();
             if (!$disclaimer) $errors['disclaimer'] = 'Disclaimer belum tersedia atau belum diaktifkan oleh Admin.';
-            if ((string) $this->request->getPost('setuju_disclaimer') !== '1') {
+            if (!$sudahSetujuSebelumnya && (string) $this->request->getPost('setuju_disclaimer') !== '1') {
                 $errors['setuju_disclaimer'] = 'Persetujuan disclaimer wajib diberikan.';
             }
             if ($errors) {
@@ -240,6 +248,28 @@ class Frontend extends BaseController
                 $respondenId = (int) $db->insertID();
             } else {
                 $respondenId = (int) $responden['id'];
+                $submissionKunci = $db->table('submission')
+                    ->where('responden_id', $respondenId)->get()->getRowArray();
+                if ($submissionKunci) {
+                    if ($submissionKunci['status'] !== 'AKTIF') {
+                        throw new \RuntimeException('Submission ini telah diarsipkan dan tidak dapat diubah.');
+                    }
+                    $surveiSudahDikirim = $db->table('pengisian_survei')
+                        ->where('submission_id', $submissionKunci['id'])
+                        ->where('status', 'SELESAI')->countAllResults() > 0;
+                    if ($surveiSudahDikirim) {
+                        throw new \RuntimeException('Identitas tidak dapat diubah karena sudah ada survei yang dikirim.');
+                    }
+                }
+                $db->table('responden')->where('id', $respondenId)->update([
+                    'nama' => $nama,
+                    'mobile' => $mobileServer !== '' ? $mobileServer : null,
+                    'gender_id' => $genderId,
+                    'umur_id' => $umurId > 0 ? $umurId : null,
+                    'umur_snapshot' => $umurMaster['nama'] ?? null,
+                    'pendidikan_id' => $pendidikanId,
+                    'pekerjaan_id' => $pekerjaanId,
+                ]);
             }
 
             $submission = $db->table('submission')->where('responden_id', $respondenId)->get()->getRowArray();
