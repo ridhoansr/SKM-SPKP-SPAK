@@ -1,9 +1,9 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use App\\Models\\LogAktivitasModel;
-use CodeIgniter\\Database\\BaseConnection;
+use App\Models\LogAktivitasModel;
+use CodeIgniter\Database\BaseConnection;
 use Throwable;
 
 /** Pengelolaan versi disclaimer; isi versi lama tidak pernah ditimpa. */
@@ -75,7 +75,7 @@ class Disclaimer extends BaseController
             ]);
 
             if (!$db->transStatus()) {
-                throw new \\RuntimeException('Transaksi database gagal.');
+                throw new \RuntimeException('Transaksi database gagal.');
             }
             $db->transCommit();
             return $this->ok('Versi disclaimer ' . $nomor . ' berhasil dibuat sebagai draft.', ['id' => $id]);
@@ -111,7 +111,7 @@ class Disclaimer extends BaseController
             );
 
             if (!$db->transStatus()) {
-                throw new \\RuntimeException('Transaksi database gagal.');
+                throw new \RuntimeException('Transaksi database gagal.');
             }
             $db->transCommit();
             return $this->ok($akanAktif
