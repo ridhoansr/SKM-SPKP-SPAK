@@ -19,6 +19,7 @@ class RespondenSurveiModel
     {
         $tabel = [
             'gender' => 'master_gender',
+            'umur' => 'master_umur',
             'pendidikan' => 'master_pendidikan',
             'pekerjaan' => 'master_pekerjaan',
         ][$jenis] ?? null;
@@ -31,7 +32,7 @@ class RespondenSurveiModel
             ->select('id, nama')
             ->where('aktif', 1);
 
-        if (in_array($jenis, ['pendidikan', 'pekerjaan'], true)) {
+        if (in_array($jenis, ['pendidikan', 'pekerjaan', 'umur'], true)) {
             $builder->orderBy('urutan', 'ASC');
         }
         return $builder->orderBy('nama', 'ASC')->get()->getResultArray();
