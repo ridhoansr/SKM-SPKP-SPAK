@@ -134,7 +134,7 @@ class Frontend extends BaseController
     {
         $resi = trim((string) $this->request->getPost('resi'));
         if ($resi === '' || strlen($resi) > 20 || !preg_match('/^[A-Za-z0-9._\/-]+$/', $resi)) {
-            return redirect()->to(site_url('/'))->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Nomor resi tidak valid.']);
+            return redirect()->to(site_url('survei'))->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Nomor resi tidak valid.']);
         }
 
         $dbModel = new RespondenSurveiModel();
@@ -146,7 +146,7 @@ class Frontend extends BaseController
             // Selalu verifikasi ulang di server; jangan percaya nilai otomatis dari browser.
             $permohonan = $dbSimapan->cariBerdasarkanResi($resi);
             if (!$permohonan || (int) ($permohonan['approve'] ?? 0) !== 2) {
-                return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+                return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                     ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Permohonan tidak ditemukan atau belum disetujui SIMAPAN.']);
             }
 
@@ -161,8 +161,6 @@ class Frontend extends BaseController
             $genderId = (int) $this->request->getPost('gender_id');
             $pendidikanId = (int) $this->request->getPost('pendidikan_id');
             $pekerjaanId = (int) $this->request->getPost('pekerjaan_id');
-            $pilihanSurvei = $this->request->getPost('survei');
-            if (!is_array($pilihanSurvei)) $pilihanSurvei = [];
 
             $errors = [];
             if ($nama === '' || mb_strlen($nama) > 200) $errors['nama_pemohon'] = 'Nama pemohon wajib diisi (maksimal 200 karakter).';
@@ -180,11 +178,7 @@ class Frontend extends BaseController
             foreach ($dbModel->surveiTersedia() as $s) {
                 if (!isset($tersedia[$s['kode']])) $tersedia[$s['kode']] = $s;
             }
-            $pilihanSurvei = array_values(array_unique(array_map(static fn($v) => strtoupper(trim((string) $v)), $pilihanSurvei)));
-            if (!$pilihanSurvei) $errors['survei'] = 'Pilih minimal satu jenis survei.';
-            foreach ($pilihanSurvei as $kode) {
-                if (!isset($tersedia[$kode])) $errors['survei'] = 'Ada jenis survei yang belum aktif atau tidak tersedia.';
-            }
+            if (!$tersedia) $errors['survei'] = 'Belum ada survei aktif dengan instrumen yang diterbitkan.';
 
             $disclaimer = $dbModel->disclaimerAktif();
             if (!$disclaimer) $errors['disclaimer'] = 'Disclaimer belum tersedia atau belum diaktifkan oleh Admin.';
@@ -192,7 +186,7 @@ class Frontend extends BaseController
                 $errors['setuju_disclaimer'] = 'Persetujuan disclaimer wajib diberikan.';
             }
             if ($errors) {
-                return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+                return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                     ->with('pesan_form', ['tipe' => 'warning', 'teks' => implode(' ', array_values($errors))]);
             }
 
@@ -239,36 +233,31 @@ class Frontend extends BaseController
                 ]);
             }
 
-            foreach ($pilihanSurvei as $kode) {
-                $survei = $tersedia[$kode];
-                $duplikat = $db->table('pengisian_survei ps')
-                    ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
-                    ->where('ps.submission_id', $submissionId)
-                    ->where('js.kode', $kode)
-                    ->countAllResults();
-                if ($duplikat) {
-                    throw new \RuntimeException('Survei ' . $kode . ' sudah pernah dimulai pada nomor resi ini.');
+            $jumlahPengisian = $db->table('pengisian_survei')
+                ->where('submission_id', $submissionId)->countAllResults();
+            if ($jumlahPengisian === 0) {
+                foreach ($tersedia as $survei) {
+                    $db->table('pengisian_survei')->insert([
+                        'submission_id' => $submissionId,
+                        'jenis_survei_id' => (int) $survei['jenis_survei_id'],
+                        'versi_instrumen_id' => (int) $survei['versi_instrumen_id'],
+                        'status' => 'BELUM_MULAI',
+                    ]);
                 }
-                $db->table('pengisian_survei')->insert([
-                    'submission_id' => $submissionId,
-                    'jenis_survei_id' => (int) $survei['jenis_survei_id'],
-                    'versi_instrumen_id' => (int) $survei['versi_instrumen_id'],
-                    'status' => 'BELUM_MULAI',
-                ]);
             }
 
             if (!$db->transStatus()) throw new \RuntimeException('Transaksi penyimpanan gagal.');
             $db->transCommit();
 
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
-                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Identitas dan pilihan survei berhasil disimpan. Tahap pengisian pertanyaan akan dilanjutkan melalui halaman pengisian.']);
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
+                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Identitas berhasil disimpan. Pengisian survei dimulai secara berurutan.']);
         } catch (Throwable $e) {
             if ($transaksiMulai) $db->transRollback();
             log_message('error', 'Simpan identitas responden publik: ' . $e->getMessage());
             $pesan = str_contains($e->getMessage(), 'sudah pernah dimulai') || str_contains($e->getMessage(), 'diarsipkan')
                 ? $e->getMessage()
                 : 'Data belum dapat disimpan. Periksa kembali data atau hubungi petugas.';
-            return redirect()->to(site_url('/?resi=' . rawurlencode($resi)))
+            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'warning', 'teks' => $pesan]);
         }
     }
