@@ -16,7 +16,7 @@
 <div class="kicker mb-3">DPMPTSP PROVINSI KALIMANTAN SELATAN</div>
 <h1 class="display-6 fw-bold mb-2" style="color:#153f70">Survei Pelayanan dan Integritas</h1>
 <p class="text-secondary mb-4">Partisipasi Anda membantu peningkatan kualitas pelayanan dan penguatan integritas.</p>
-<div class="progress mb-3"><div class="progress-bar" style="width:25%"></div></div>
+<div class="progress mb-3"><div class="progress-bar" style="width:<?= (int) round(100 / (count($surveiTersedia ?? []) + 1)) ?>%"></div></div>
 <div class="d-flex justify-content-between gap-2"><span class="step active">01 IDENTITAS UMUM</span><?php foreach (($surveiTersedia ?? []) as $i => $s): ?><span class="step"><?= sprintf('%02d', $i + 2) ?> <?= esc($s['kode']) ?></span><?php endforeach; ?></div>
 </section>
 <?php $pesanForm=session()->getFlashdata('pesan_form'); ?>
