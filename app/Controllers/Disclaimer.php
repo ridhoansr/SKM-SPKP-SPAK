@@ -26,7 +26,7 @@ class Disclaimer extends BaseController
     {
         $html = trim($html);
         if ($html === '') return '';
-        if (!class_exists(\DOMDocument::class)) {
+        if (!class_exists('DOMDocument')) {
             return nl2br(esc(strip_tags($html)), false);
         }
 
