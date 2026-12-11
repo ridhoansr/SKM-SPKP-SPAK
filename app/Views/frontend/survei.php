@@ -47,9 +47,11 @@
 <div class="survey-kicker">STEP 01 · IDENTITAS RESPONDEN</div>
 <h3 class="h5 fw-bold mb-3">Identitas yang telah tersimpan</h3>
 <div class="row g-3">
-<div class="col-md-6"><div class="respondent-field"><span>Nama responden</span><strong><?= esc($identitasTersimpan['nama'] ?? '-') ?></strong></div></div>
 <div class="col-md-6"><div class="respondent-field"><span>Nomor resi</span><strong><?= esc($identitasTersimpan['nomor_resi'] ?? $resi) ?></strong></div></div>
-<div class="col-md-4"><div class="respondent-field"><span>Jenis kelamin</span><strong><?= esc($identitasTersimpan['jenis_kelamin'] ?? '-') ?></strong></div></div><div class="col-md-4"><div class="respondent-field"><span>Umur</span><strong><?= esc($identitasTersimpan['umur_snapshot'] ?? $identitasTersimpan['umur'] ?? 'Belum diisi') ?></strong></div></div>
+<div class="col-md-6"><div class="respondent-field"><span>Nama pemohon</span><strong><?= esc($identitasTersimpan['nama'] ?? '-') ?></strong></div></div>
+<div class="col-12"><div class="respondent-field"><span>Jenis perizinan</span><strong><?= esc(($hasilResi['nama_perizinan'] ?? '') ?: ($hasilResi['kode_izin'] ?? 'Tidak tersedia')) ?></strong></div></div>
+<div class="col-md-4"><div class="respondent-field"><span>Umur</span><strong><?= esc($identitasTersimpan['umur_snapshot'] ?? $identitasTersimpan['umur'] ?? 'Belum diisi') ?></strong></div></div>
+<div class="col-md-4"><div class="respondent-field"><span>Jenis kelamin</span><strong><?= esc($identitasTersimpan['jenis_kelamin'] ?? '-') ?></strong></div></div>
 <div class="col-md-4"><div class="respondent-field"><span>Pendidikan</span><strong><?= esc($identitasTersimpan['pendidikan'] ?? '-') ?></strong></div></div>
 <div class="col-md-4"><div class="respondent-field"><span>Pekerjaan</span><strong><?= esc($identitasTersimpan['pekerjaan'] ?? '-') ?></strong></div></div>
 </div>
@@ -68,7 +70,7 @@
 <div class="col-12"><label class="form-label">Jenis Perizinan</label><input class="form-control" value="<?= esc(($hasilResi['nama_perizinan'] ?? '') ?: ($hasilResi['kode_izin'] ?? 'Tidak tersedia')) ?>" disabled aria-disabled="true"></div>
 <div class="col-12">
 <fieldset class="border rounded-4 p-3">
-<legend class="float-none w-auto px-2 fs-6 fw-semibold mb-2 required">Umur</legend>
+<legend class="float-none w-auto px-2 fs-6 fw-semibold mb-2 <?= !empty($opsiUmur) ? 'required' : '' ?>">Umur</legend>
 <?php if (!empty($opsiUmur)): ?>
 <div class="row g-2">
 <?php foreach ($opsiUmur as $i => $o): ?>
