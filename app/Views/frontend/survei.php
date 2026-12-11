@@ -14,7 +14,10 @@
 #formIdentitas .form-label{margin-bottom:.5rem}
 .required:after{content:' *';color:#dc3545}
 .disclaimer-content{overflow-wrap:anywhere;line-height:1.75;color:#34465a}.disclaimer-content p{margin-bottom:.65rem}.disclaimer-content ol,.disclaimer-content ul{padding-left:1.5rem}.disclaimer-content table{width:100%;border-collapse:collapse;margin:.75rem 0}.disclaimer-content td,.disclaimer-content th{border:1px solid #cbd5e1;padding:.45rem;vertical-align:top}
-</style></head><body>
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="<?= base_url('css/survei-form.css') ?>" rel="stylesheet">
+</head><body>
 <header class="topbar py-3"><div class="shell container d-flex align-items-center gap-3"><div class="rounded-3 d-grid place-items-center text-white fw-bold" style="width:42px;height:42px;background:linear-gradient(135deg,#12c5d8,#2386c4)">S</div><div><strong class="d-block">SURVEI DPMPTSP</strong><small class="text-secondary">DPMPTSP PROVINSI KALIMANTAN SELATAN</small></div></div></header>
 <main class="shell container py-4 py-lg-5">
 <section class="hero p-4 p-lg-5 mb-4 text-center">
@@ -30,7 +33,7 @@
 <div class="kicker mb-2">STEP 01</div><h2 class="h4 fw-bold mb-1">Identitas Responden</h2><p class="text-secondary mb-4">Lengkapi data responden sebelum melanjutkan ke pengisian survei.</p>
 <?php if(!empty($pesanResi)): ?><div class="alert alert-<?= esc($pesanResi['tipe']) ?>"><?= esc($pesanResi['teks']) ?></div><?php endif; ?>
 <?php if(empty($hasilResi)): ?>
-<form method="get" action="<?= site_url('survei') ?>" class="row g-2"><div class="col-md-9"><label class="form-label" for="resi">Nomor Resi SIMAPAN</label><input class="form-control" id="resi" name="resi" value="<?= esc($resi ?? '') ?>" maxlength="20" required></div><div class="col-md-3 d-flex align-items-end"><button class="btn btn-info btn-lg text-white w-100">Periksa Resi</button></div></form>
+<form method="get" action="<?= site_url('survei') ?>" class="row g-2"><div class="col-md-9"><label class="form-label" for="resi">Nomor Resi SIMAPAN</label><input class="form-control" id="resi" name="resi" value="<?= esc($resi ?? '') ?>" maxlength="20" required></div><div class="col-md-3 d-flex align-items-end"><button class="btn-survey btn-survey-primary w-100">Periksa Resi</button></div></form>
 <?php elseif (($statusSubmission ?? null) === 'DIARSIPKAN'): ?>
 <div class="alert alert-warning mb-0">Rangkaian survei pada nomor resi ini telah diarsipkan dan tidak dapat dilanjutkan. Silakan hubungi petugas.</div>
 <?php else: ?>
@@ -51,7 +54,7 @@
 <?php else: ?><div class="alert alert-warning mb-0">Disclaimer belum tersedia atau belum diaktifkan oleh Admin.</div><?php endif; ?>
 </div>
 <?php if(empty($surveiTersedia)): ?><div class="alert alert-warning">Belum ada jenis survei aktif dengan instrumen yang telah diterbitkan.</div><?php endif; ?>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><button class="btn btn-info btn-lg text-white px-5" type="submit" <?= empty($surveiTersedia)||empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($surveiTersedia)||empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
 </form>
 <?php endif; ?>
 </section>
