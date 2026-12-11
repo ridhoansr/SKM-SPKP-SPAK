@@ -25,8 +25,20 @@
     </div>
 </header>
 <main class="container py-4 py-lg-5" style="max-width:900px">
+    <section class="panel p-3 p-md-4 mb-4">
+        <div class="text-uppercase fw-bold small mb-2" style="letter-spacing:.14em;color:#1487aa">DPMPTSP PROVINSI KALIMANTAN SELATAN</div>
+        <h1 class="h3 fw-bold mb-2">Survei Persepsi Kualitas Pelayanan &amp; Survei Persepsi Anti Korupsi</h1>
+        <p class="text-secondary mb-3">Partisipasi Anda membantu peningkatan kualitas pelayanan dan penguatan integritas.</p>
+        <div class="progress mb-3"><div class="progress-bar" style="width:<?= (int) round((($nomorTahap ?? 2) / max(1, ($jumlahTahap ?? 1) + 1)) * 100) ?>%;background:linear-gradient(90deg,#14558d,#14bfd5)"></div></div>
+        <div class="d-flex justify-content-between flex-wrap gap-2 small">
+            <span class="text-success fw-bold">01 IDENTITAS UMUM ✓</span>
+            <?php foreach (($tahapan ?? []) as $i => $t): ?>
+                <span class="<?= $i + 2 === ($nomorTahap ?? 2) ? 'fw-bold text-primary' : ($t['status'] === 'SELESAI' ? 'text-success' : 'text-secondary') ?>"><?= sprintf('%02d', $i + 2) ?> <?= esc($t['kode']) ?><?= $t['status'] === 'SELESAI' ? ' ✓' : '' ?></span>
+            <?php endforeach; ?>
+        </div>
+    </section>
     <div class="mb-4">
-        <a href="<?= site_url('/?resi=' . rawurlencode($resi)) ?>" class="text-decoration-none small">&larr; Kembali ke daftar survei</a>
+        <a href="<?= site_url('survei?resi=' . rawurlencode($resi)) ?>" class="text-decoration-none small">&larr; Kembali ke informasi survei</a>
         <div class="kicker mt-3">FORMULIR RESPONDEN</div>
         <h1 class="h3 fw-bold mt-1"><?= esc($pengisian['nama']) ?> (<?= esc($pengisian['kode']) ?>)</h1>
         <p class="text-secondary mb-0">Versi instrumen <?= (int) $pengisian['nomor_versi'] ?> · Nomor resi <?= esc($resi) ?></p>
