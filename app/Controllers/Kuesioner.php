@@ -25,7 +25,7 @@ class Kuesioner extends BaseController
         $jenis = $this->m->jenisByKode($kode);
         if (!$jenis) return $this->gagal('Master jenis survei belum tersedia.', 409);
 
-        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
+        if (!$this->skemaKomponenSiap()) return $this->gagal('Struktur master komponen belum lengkap. Jalankan migration komponen penilaian terlebih dahulu.', 409);
 
         $versi = $this->m->daftarVersi((int) $jenis['jenis_survei_id']);
         $vid = (int) $this->request->getGet('versi_id');
@@ -324,8 +324,8 @@ class Kuesioner extends BaseController
     {
         $jenis = $this->m->jenisByKode(strtoupper($kode));
         if (!$jenis) return $this->gagal('Jenis survei tidak dikenal.', 404);
-        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) {
-            return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
+        if (!$this->skemaKomponenSiap()) {
+            return $this->gagal('Struktur master komponen belum lengkap. Jalankan migration komponen penilaian terlebih dahulu.', 409);
         }
         return $this->ok('Komponen berhasil dimuat.', [
             'komponen' => $this->m->daftarKomponen((int) $jenis['jenis_survei_id']),
@@ -423,6 +423,15 @@ class Kuesioner extends BaseController
         $this->m->ubahKomponen($id, ['aktif' => $aktif, 'diubah_pada' => date('Y-m-d H:i:s')]);
         (new LogAktivitasModel())->catat('STATUS_KOMPONEN_PENILAIAN', 'KUESIONER_' . strtoupper($kode), $komponen, ['aktif' => $aktif]);
         return $this->ok($aktif ? 'Komponen diaktifkan.' : 'Komponen dinonaktifkan.');
+    }
+
+    private function skemaKomponenSiap(): bool
+    {
+        $db = $this->m->koneksi();
+        return $db->tableExists('komponen_penilaian')
+            && $db->tableExists('pertanyaan')
+            && $db->fieldExists('komponen_penilaian_id', 'pertanyaan')
+            && $db->fieldExists('nama_komponen_snapshot', 'pertanyaan');
     }
 
     private function versiDapatDiedit(array $versi, int $versiId): bool
