@@ -36,9 +36,12 @@ class SurveiPublik extends BaseController
 
         $db = (new RespondenSurveiModel())->koneksi();
         $pengisian = $db->table('pengisian_survei ps')
-            ->select('ps.*, s.id AS submission_uuid, r.nomor_resi, js.kode, js.nama, v.nomor_versi')
+            ->select('ps.*, s.id AS submission_uuid, r.nomor_resi, r.nama AS nama_responden, r.mobile AS telepon_responden, mg.nama AS jenis_kelamin, mp.nama AS pendidikan, mj.nama AS pekerjaan, js.kode, js.nama, v.nomor_versi')
             ->join('submission s', 's.id = ps.submission_id')
             ->join('responden r', 'r.id = s.responden_id')
+            ->join('master_gender mg', 'mg.id = r.gender_id', 'left')
+            ->join('master_pendidikan mp', 'mp.id = r.pendidikan_id', 'left')
+            ->join('master_pekerjaan mj', 'mj.id = r.pekerjaan_id', 'left')
             ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
             ->join('versi_instrumen v', 'v.id = ps.versi_instrumen_id')
             ->where('ps.id', $pengisianId)
