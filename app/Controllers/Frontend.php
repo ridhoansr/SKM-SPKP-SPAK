@@ -92,7 +92,7 @@ class Frontend extends BaseController
             $data['disclaimerAktif'] = $lokal->disclaimerAktif();
             $dbLokal = $lokal->koneksi();
             $submission = $dbLokal->table('responden r')
-                ->select('s.id, s.status, r.id AS responden_id, r.nama, r.mobile, r.nomor_resi, mu.nama AS umur, r.umur_snapshot, mg.nama AS jenis_kelamin, mp.nama AS pendidikan, mj.nama AS pekerjaan')
+                ->select('s.id, s.status, r.id AS responden_id, r.nama, r.mobile, r.nomor_resi, r.gender_id, r.umur_id, r.pendidikan_id, r.pekerjaan_id, mu.nama AS umur, r.umur_snapshot, mg.nama AS jenis_kelamin, mp.nama AS pendidikan, mj.nama AS pekerjaan')
                 ->join('submission s', 's.responden_id = r.id')
                 ->join('master_gender mg', 'mg.id = r.gender_id', 'left')
                 ->join('master_umur mu', 'mu.id = r.umur_id', 'left')
@@ -119,6 +119,10 @@ class Frontend extends BaseController
                     static fn ($tahap) => $tahap['status'] !== 'SELESAI'
                 ));
                 $data['tahapBerikutnya'] = $surveiBelumSelesai[0] ?? null;
+                $data['bolehUbahIdentitas'] = $submission['status'] === 'AKTIF'
+                    && !array_filter($data['daftarPengisian'], static fn ($tahap) => $tahap['status'] === 'SELESAI');
+                $data['sudahSetujuDisclaimer'] = $dbLokal->table('persetujuan_disclaimer')
+                    ->where('submission_id', $submission['id'])->countAllResults() > 0;
 
                 if ($halamanSurvei && $submission['status'] === 'AKTIF' && !$data['tahapBerikutnya'] && !empty($data['daftarPengisian'])) {
                     return view('frontend/survei_selesai', [
