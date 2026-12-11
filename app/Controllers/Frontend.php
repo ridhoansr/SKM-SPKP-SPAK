@@ -119,7 +119,11 @@ class Frontend extends BaseController
                     static fn ($tahap) => $tahap['status'] !== 'SELESAI'
                 ));
                 $data['tahapBerikutnya'] = $surveiBelumSelesai[0] ?? null;
+                $adaJawabanTerkirim = $dbLokal->table('jawaban j')
+                    ->join('pengisian_survei ps', 'ps.id = j.pengisian_survei_id')
+                    ->where('ps.submission_id', $submission['id'])->countAllResults() > 0;
                 $data['bolehUbahIdentitas'] = $submission['status'] === 'AKTIF'
+                    && !$adaJawabanTerkirim
                     && !array_filter($data['daftarPengisian'], static fn ($tahap) => $tahap['status'] === 'SELESAI');
                 $data['sudahSetujuDisclaimer'] = $dbLokal->table('persetujuan_disclaimer')
                     ->where('submission_id', $submission['id'])->countAllResults() > 0;
@@ -257,7 +261,10 @@ class Frontend extends BaseController
                     $surveiSudahDikirim = $db->table('pengisian_survei')
                         ->where('submission_id', $submissionKunci['id'])
                         ->where('status', 'SELESAI')->countAllResults() > 0;
-                    if ($surveiSudahDikirim) {
+                    $sudahAdaJawaban = $db->table('jawaban j')
+                        ->join('pengisian_survei ps', 'ps.id = j.pengisian_survei_id')
+                        ->where('ps.submission_id', $submissionKunci['id'])->countAllResults() > 0;
+                    if ($surveiSudahDikirim || $sudahAdaJawaban) {
                         throw new \RuntimeException('Identitas tidak dapat diubah karena sudah ada survei yang dikirim.');
                     }
                 }
