@@ -19,7 +19,7 @@
 <div class="d-flex justify-content-between flex-wrap gap-2"><span class="survey-step-label text-success fw-bold small">01 IDENTITAS UMUM ✓</span>
 <?php foreach (($tahapan ?? []) as $i => $t): ?><span class="survey-step-label small <?= $i + 2 === ($nomorTahap ?? 2) ? 'fw-bold text-primary' : ($t['status'] === 'SELESAI' ? 'text-success' : 'text-secondary') ?>"><?= sprintf('%02d', $i + 2) ?> <?= esc($t['kode']) ?><?= $t['status'] === 'SELESAI' ? ' ✓' : '' ?></span><?php endforeach; ?>
 </div></section>
-<div class="mb-4"><a href="<?= site_url('survei?resi=' . rawurlencode($resi)) ?>" class="text-decoration-none small">&larr; Kembali ke informasi survei</a><div class="survey-kicker mt-3">FORMULIR RESPONDEN</div><h1 class="h3 survey-title mt-1"><?= esc($pengisian['nama']) ?> (<?= esc($pengisian['kode']) ?>)</h1><p class="text-secondary mb-0">Versi instrumen <?= (int) $pengisian['nomor_versi'] ?> · Nomor resi <?= esc($resi) ?></p></div>
+<div class="mb-4"><a href="<?= $tahapSebelumnyaId ? site_url('survei/isi/' . $tahapSebelumnyaId . '?resi=' . rawurlencode($resi)) : site_url('survei?resi=' . rawurlencode($resi) . '&tahap=identitas') ?>" class="text-decoration-none small">&larr; Kembali ke langkah sebelumnya</a><div class="survey-kicker mt-3">FORMULIR RESPONDEN</div><h1 class="h3 survey-title mt-1"><?= esc($pengisian['nama']) ?> (<?= esc($pengisian['kode']) ?>)</h1><p class="text-secondary mb-0">Versi instrumen <?= (int) $pengisian['nomor_versi'] ?> · Nomor resi <?= esc($resi) ?></p></div>
 <?php $pesanForm = session()->getFlashdata('pesan_form'); ?>
 <?php if (!empty($pesanForm)): ?><div class="alert alert-<?= esc($pesanForm['tipe']) ?> survey-alert" role="alert"><?= esc($pesanForm['teks']) ?></div><?php endif; ?>
 <div class="survey-instructions mb-4"><strong>Petunjuk pengisian</strong><br>Jawab seluruh pertanyaan bertanda wajib. Pertanyaan pilihan hanya dapat memilih satu jawaban. Pertanyaan teks/uraian diisi dengan jawaban tertulis.</div>
@@ -44,18 +44,37 @@
 <span class="badge survey-required <?= (int) $p['wajib_diisi'] === 1 ? 'text-bg-danger' : 'text-bg-secondary' ?>"><?= (int) $p['wajib_diisi'] === 1 ? 'Wajib' : 'Opsional' ?></span></div>
 <?php if (($p['tipe_jawaban'] ?? 'pilihan') === 'teks'): ?>
 <label class="form-label small fw-semibold text-secondary" for="jawaban_<?= (int) $p['id'] ?>">Jawaban uraian</label>
-<textarea class="form-control survey-answer-text" id="jawaban_<?= (int) $p['id'] ?>" name="jawaban[<?= (int) $p['id'] ?>]" rows="4" maxlength="10000" <?= (int) $p['wajib_diisi'] === 1 ? 'required' : '' ?> placeholder="Tuliskan jawaban atau saran Anda..."></textarea><small class="text-secondary d-block mt-2">Maksimal 10.000 karakter.</small>
+<textarea class="form-control survey-answer-text" id="jawaban_<?= (int) $p['id'] ?>" name="jawaban[<?= (int) $p['id'] ?>]" rows="4" maxlength="10000" <?= (int) $p['wajib_diisi'] === 1 ? 'required' : '' ?> <?= !empty($readOnly) ? 'disabled' : '' ?> placeholder="Tuliskan jawaban atau saran Anda..."><?= esc($p['jawaban_tersimpan']['jawaban_teks'] ?? '') ?></textarea><small class="text-secondary d-block mt-2">Maksimal 10.000 karakter.</small>
 <?php else: ?><div class="survey-options" role="radiogroup" aria-label="Pilihan jawaban pertanyaan <?= $i + 1 ?>">
-<?php foreach ($p['pilihan'] as $j => $o): ?><label class="survey-option"><input type="radio" name="jawaban[<?= (int) $p['id'] ?>]" value="<?= (int) $o['id'] ?>" <?= (int) $p['wajib_diisi'] === 1 ? 'required' : '' ?>><span class="survey-option-mark"><?= $j + 1 ?></span><span class="survey-option-text"><?= esc($o['teks_pilihan']) ?></span></label><?php endforeach; ?>
+<?php foreach ($p['pilihan'] as $j => $o): ?><label class="survey-option"><input type="radio" name="jawaban[<?= (int) $p['id'] ?>]" value="<?= (int) $o['id'] ?>" <?= (int) $p['wajib_diisi'] === 1 ? 'required' : '' ?> <?= (int) ($p['jawaban_tersimpan']['pilihan_jawaban_id'] ?? 0) === (int) $o['id'] ? 'checked' : '' ?> <?= !empty($readOnly) ? 'disabled' : '' ?>><span class="survey-option-mark"><?= $j + 1 ?></span><span class="survey-option-text"><?= esc($o['teks_pilihan']) ?></span></label><?php endforeach; ?>
 </div><?php if (!$p['pilihan']): ?><div class="alert alert-warning survey-alert mb-0">Pilihan jawaban belum tersedia. Hubungi Admin.</div><?php endif; ?><?php endif; ?>
 </section><?php endforeach; ?>
 <div class="survey-actions-panel p-3 p-md-4 mt-4"><div class="survey-actions">
-<a href="<?= site_url('survei?resi=' . rawurlencode($resi)) ?>" class="btn-survey btn-survey-light text-decoration-none" id="tombolKembali">&larr; Kembali</a>
-<div class="text-md-center flex-grow-1"><strong>Periksa kembali jawaban Anda.</strong><div class="small text-secondary">Setelah dikirim, survei ini berstatus selesai dan tidak dapat diubah.</div></div>
-<button class="btn-survey btn-survey-primary" type="submit">Kirim Jawaban <span aria-hidden="true">&rarr;</span></button>
+<a href="<?= $tahapSebelumnyaId ? site_url('survei/isi/' . $tahapSebelumnyaId . '?resi=' . rawurlencode($resi)) : site_url('survei?resi=' . rawurlencode($resi) . '&tahap=identitas') ?>" class="btn-survey btn-survey-light text-decoration-none">&larr; Kembali</a>
+<div class="text-md-center flex-grow-1"><strong><?= !empty($readOnly) ? 'Tahap ini sudah selesai.' : (!empty($isTahapTerakhir) ? 'Periksa kembali seluruh jawaban Anda.' : 'Periksa jawaban sebelum melanjutkan.') ?></strong><div class="small text-secondary"><?= !empty($readOnly) ? 'Jawaban yang telah dikirim hanya dapat dilihat.' : (!empty($isTahapTerakhir) ? 'Ini adalah tahap survei terakhir.' : 'Jawaban tahap ini akan disimpan saat Anda melanjutkan.') ?></div></div>
+<?php if (!empty($readOnly)): ?>
+<a class="btn-survey btn-survey-primary text-decoration-none" href="<?= $tahapBerikutnyaId ? site_url('survei/isi/' . $tahapBerikutnyaId . '?resi=' . rawurlencode($resi)) : site_url('survei?resi=' . rawurlencode($resi)) ?>"><?= $tahapBerikutnyaId ? 'Lanjut' : 'Lihat Ringkasan' ?> <span aria-hidden="true">→</span></a>
+<?php else: ?>
+<button class="btn-survey btn-survey-primary" type="submit"><?= !empty($isTahapTerakhir) ? 'Kirim Jawaban' : 'Lanjut' ?> <span aria-hidden="true">→</span></button>
+<?php endif; ?>
 </div></div></form></main>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-document.getElementById('tombolKembali').addEventListener('click',function(e){e.preventDefault();if(window.history.length>1)window.history.back();else window.location.href=this.href;});
-document.getElementById('formPengisianSurvei').addEventListener('submit',function(e){e.preventDefault();const form=this;if(!form.reportValidity())return;Swal.fire({title:'Kirim jawaban?',text:'Setelah dikirim, jawaban survei ini tidak dapat diubah.',icon:'question',showCancelButton:true,confirmButtonText:'Ya, kirim',cancelButtonText:'Periksa kembali',confirmButtonColor:'#087fb8',cancelButtonColor:'#64748b',reverseButtons:true}).then(result=>{if(result.isConfirmed)form.submit();});});
+const formPengisian = document.getElementById('formPengisianSurvei');
+if (formPengisian && <?= !empty($readOnly) ? 'false' : 'true' ?>) {
+ formPengisian.addEventListener('submit', function(e) {
+  e.preventDefault();
+  if (!this.reportValidity()) return;
+  const form = this;
+  const tahapTerakhir = <?= !empty($isTahapTerakhir) ? 'true' : 'false' ?>;
+  Swal.fire({
+   title: tahapTerakhir ? 'Kirim jawaban terakhir?' : 'Simpan dan lanjutkan?',
+   text: tahapTerakhir ? 'Setelah dikirim, seluruh rangkaian survei selesai.' : 'Jawaban tahap ini akan disimpan dan tidak dapat diubah. Anda akan melanjutkan ke tahap berikutnya.',
+   icon: 'question', showCancelButton: true,
+   confirmButtonText: tahapTerakhir ? 'Ya, kirim jawaban' : 'Simpan dan lanjut',
+   cancelButtonText: 'Periksa kembali',
+   confirmButtonColor: '#087fb8', cancelButtonColor: '#64748b', reverseButtons: true
+  }).then(result => { if (result.isConfirmed) form.submit(); });
+ });
+}
 </script></body></html>
