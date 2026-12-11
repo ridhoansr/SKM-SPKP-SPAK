@@ -30,10 +30,11 @@ class KuesionerModel extends Model
 
     public function daftarKomponen(int $jenisId, bool $aktifSaja = false): array
     {
-        $q = $this->db->table('komponen_penilaian')
-            ->where('jenis_survei_id', $jenisId)
-            ->orderBy('urutan')->orderBy('nama_komponen');
-        if ($aktifSaja) $q->where('aktif', 1);
+        $q = $this->db->table('komponen_penilaian k')
+            ->select('k.*, (SELECT COUNT(*) FROM pertanyaan p WHERE p.komponen_penilaian_id = k.id) AS jumlah_pertanyaan', false)
+            ->where('k.jenis_survei_id', $jenisId)
+            ->orderBy('k.urutan')->orderBy('k.nama_komponen');
+        if ($aktifSaja) $q->where('k.aktif', 1);
         return $q->get()->getResultArray();
     }
 
