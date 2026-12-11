@@ -319,8 +319,20 @@ class Frontend extends BaseController
             if (!$db->transStatus()) throw new \RuntimeException('Transaksi penyimpanan gagal.');
             $db->transCommit();
 
+            // Setelah identitas tersimpan, langsung arahkan ke tahap survei pertama yang belum selesai.
+            $tahapPertama = $db->table('pengisian_survei')
+                ->where('submission_id', $submissionId)
+                ->where('status !=', 'SELESAI')
+                ->orderBy('jenis_survei_id', 'ASC')
+                ->get()->getRowArray();
+
+            if ($tahapPertama) {
+                return redirect()->to(site_url('survei/isi/' . (int) $tahapPertama['id'] . '?resi=' . rawurlencode($resi)))
+                    ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Identitas berhasil disimpan. Silakan lanjutkan pengisian survei.']);
+            }
+
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
-                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Identitas berhasil disimpan. Pengisian survei dimulai secara berurutan.']);
+                ->with('pesan_form', ['tipe' => 'warning', 'teks' => 'Identitas berhasil disimpan, tetapi belum ada tahap survei aktif yang dapat diisi.']);
         } catch (Throwable $e) {
             if ($transaksiMulai) $db->transRollback();
             log_message('error', 'Simpan identitas responden publik: ' . $e->getMessage());
