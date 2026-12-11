@@ -56,7 +56,7 @@
 <div class="col-md-4"><div class="respondent-field"><span>Pekerjaan</span><strong><?= esc($identitasTersimpan['pekerjaan'] ?? '-') ?></strong></div></div>
 </div>
 <div class="d-flex justify-content-between mt-4 gap-2 flex-wrap">
-<a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a>
+<a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">Dashboard Survei</a>
 <?php $langkahBerikutnya = $tahapBerikutnya ?? null; ?>
 <?php if ($langkahBerikutnya): ?><a href="<?= site_url('survei/isi/' . (int) $langkahBerikutnya['id'] . '?resi=' . rawurlencode($resi)) ?>" class="btn-survey btn-survey-primary text-decoration-none">Lanjut ke <?= esc($langkahBerikutnya['kode']) ?> →</a><?php else: ?><span class="text-success fw-semibold">Seluruh survei telah selesai.</span><?php endif; ?>
 </div>
@@ -94,11 +94,10 @@
 <div class="border rounded-3 p-3 mb-4"><h3 class="h6 fw-bold mb-2">Persetujuan dan Disclaimer</h3>
 <?php if(!empty($disclaimerAktif)): ?>
 <div class="border rounded-3 bg-light p-3 mb-3 disclaimer-content"><?= $disclaimerAktif['isi_aman'] ?? esc($disclaimerAktif['isi']) ?></div>
-<div class="form-check"><input class="form-check-input" type="checkbox" value="1" id="setuju_disclaimer" name="setuju_disclaimer" <?= !empty($sudahSetujuDisclaimer) ? 'checked disabled' : 'required' ?>><label class="form-check-label" for="setuju_disclaimer">Saya telah membaca dan menyetujui seluruh isi disclaimer di atas.</label></div>
+<div class="form-check"><input class="form-check-input" type="checkbox" value="1" id="setuju_disclaimer" name="setuju_disclaimer" <?= !empty($sudahSetujuDisclaimer) ? 'checked' : '' ?> required><label class="form-check-label" for="setuju_disclaimer">Saya telah membaca dan menyetujui seluruh isi disclaimer di atas.</label></div>
 <?php else: ?><div class="alert alert-warning mb-0">Disclaimer belum tersedia atau belum diaktifkan oleh Admin.</div><?php endif; ?>
 </div>
-<?php if(empty($surveiTersedia)): ?><div class="alert alert-warning">Belum ada jenis survei aktif dengan instrumen yang telah diterbitkan.</div><?php endif; ?>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($surveiTersedia)||empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
 </form>
 <?php endif; ?>
 </section>
