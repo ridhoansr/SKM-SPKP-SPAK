@@ -26,7 +26,8 @@ class Frontend extends BaseController
         ];
 
         $resi = trim((string) $this->request->getGet('resi'));
-        $halamanSurvei = trim($this->request->getUri()->getPath(), '/') === 'survei';
+        $pathPermintaan = trim($this->request->getUri()->getPath(), '/');
+        $halamanSurvei = $pathPermintaan === 'survei' || str_ends_with($pathPermintaan, '/survei');
         if ($resi !== '' && !$halamanSurvei) {
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
         }
