@@ -46,7 +46,7 @@ class Frontend extends BaseController
 
             if (!$permohonan) {
                 $data['pesanResi'] = ['tipe' => 'danger', 'teks' => 'Nomor resi tidak terdaftar di SIMAPAN.'];
-                return view('frontend/dashboard', $data);
+                return view($halamanSurvei ? 'frontend/survei' : 'frontend/dashboard', $data);
             }
 
             $approve = (int) ($permohonan['approve'] ?? 0);
@@ -60,7 +60,7 @@ class Frontend extends BaseController
                     'tipe' => 'warning',
                     'teks' => $status[$approve] ?? 'Permohonan belum dapat digunakan untuk pengisian survei.',
                 ];
-                return view('frontend/dashboard', $data);
+                return view($halamanSurvei ? 'frontend/survei' : 'frontend/dashboard', $data);
             }
 
             $identitasPortal = $simapan->cariIdentitasPortal($resi) ?? [];
@@ -129,7 +129,7 @@ class Frontend extends BaseController
             $data['pesanResi'] = ['tipe' => 'danger', 'teks' => 'Data belum dapat dimuat. Silakan coba kembali atau hubungi petugas.'];
         }
 
-        return view('frontend/dashboard', $data);
+        return view($halamanSurvei ? 'frontend/survei' : 'frontend/dashboard', $data);
     }
 
     /** Menyimpan identitas dan membuat pengisian untuk survei yang dipilih. */
