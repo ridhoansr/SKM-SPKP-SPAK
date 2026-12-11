@@ -97,7 +97,7 @@
 <div class="form-check"><input class="form-check-input" type="checkbox" value="1" id="setuju_disclaimer" name="setuju_disclaimer" <?= !empty($sudahSetujuDisclaimer) ? 'checked' : '' ?> required><label class="form-check-label" for="setuju_disclaimer">Saya telah membaca dan menyetujui seluruh isi disclaimer di atas.</label></div>
 <?php else: ?><div class="alert alert-warning mb-0">Disclaimer belum tersedia atau belum diaktifkan oleh Admin.</div><?php endif; ?>
 </div>
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3"><a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">Dashboard Survei</a><button class="btn-survey btn-survey-primary px-5" type="submit" <?= empty($disclaimerAktif)?'disabled':'' ?>>Lanjut <span aria-hidden="true">→</span></button></div>
 </form>
 <?php endif; ?>
 </section>
