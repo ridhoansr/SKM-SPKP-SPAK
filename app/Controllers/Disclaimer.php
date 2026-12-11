@@ -106,9 +106,10 @@ class Disclaimer extends BaseController
     public function simpan()
     {
         $isi = $this->bersihkanIsi((string) $this->request->getPost('isi'));
-        if ($isi === '' || mb_strlen($isi) > 20000) {
+        $teksIsi = trim(html_entity_decode(strip_tags($isi), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if ($teksIsi === '' || mb_strlen($teksIsi) > 20000) {
             return $this->gagal('Isi disclaimer wajib diisi dan maksimal 20.000 karakter.', 422, [
-                'isi' => 'Isi disclaimer wajib diisi (maksimal 20.000 karakter).',
+                'isi' => 'Isi disclaimer wajib diisi dan tidak boleh hanya berupa format kosong (maksimal 20.000 karakter).',
             ]);
         }
 
