@@ -336,7 +336,7 @@ class Kuesioner extends BaseController
     {
         $jenis = $this->m->jenisByKode(strtoupper($kode));
         if (!$jenis) return $this->gagal('Jenis survei tidak dikenal.', 404);
-        if (!$this->m->koneksi()->tableExists('komponen_penilaian')) return $this->gagal('Tabel master komponen belum tersedia. Jalankan migration terlebih dahulu.', 409);
+        if (!$this->skemaKomponenSiap()) return $this->gagal('Struktur master komponen belum lengkap. Jalankan migration komponen penilaian terlebih dahulu.', 409);
 
         $id = (int) $this->request->getPost('id');
         $nama = trim((string) $this->request->getPost('nama_komponen'));
