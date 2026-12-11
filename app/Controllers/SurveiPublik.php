@@ -49,24 +49,9 @@ class SurveiPublik extends BaseController
             ->where('s.status', 'AKTIF')
             ->get()->getRowArray();
 
-        if ($pengisian) {
-            $tahapSebelumnya = $db->table('pengisian_survei ps')
-                ->join('jenis_survei js', 'js.id = ps.jenis_survei_id')
-                ->where('ps.submission_id', $pengisian['submission_id'])
-                ->where('js.id <', (int) $pengisian['jenis_survei_id'])
-                ->where('ps.status !=', 'SELESAI')->countAllResults();
-            if ($tahapSebelumnya > 0) {
-                return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
-            }
-        }
-
         if (!$pengisian) {
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
                 ->with('pesan_form', ['tipe' => 'danger', 'teks' => 'Data pengisian tidak ditemukan.']);
-        }
-        if ($pengisian['status'] === 'SELESAI') {
-            return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
-                ->with('pesan_form', ['tipe' => 'info', 'teks' => 'Survei ini sudah selesai diisi.']);
         }
         if (!in_array($pengisian['status'], ['BELUM_MULAI', 'SEDANG_DIISI'], true)) {
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)));
@@ -106,6 +91,31 @@ class SurveiPublik extends BaseController
         }
         $jumlahTahap = count($tahapan);
         $nomorTahap = $indeksTahap + 2;
+        $tahapSebelumnyaId = $indeksTahap > 0 ? (int) $tahapan[$indeksTahap - 1]['id'] : null;
+        $tahapBerikutnyaId = $indeksTahap < $jumlahTahap - 1 ? (int) $tahapan[$indeksTahap + 1]['id'] : null;
+        $isTahapTerakhir = $tahapBerikutnyaId === null;
+        $readOnly = $pengisian['status'] === 'SELESAI';
+
+        $jawabanTersimpan = [];
+        if ($readOnly) {
+            foreach ($db->table('jawaban')->where('pengisian_survei_id', $pengisianId)->get()->getResultArray() as $jawaban) {
+                $jawabanTersimpan[(int) $jawaban['pertanyaan_id']] = $jawaban;
+            }
+        }
+        foreach ($pertanyaan as &$pertanyaanItem) {
+            $pertanyaanItem['jawaban_tersimpan'] = $jawabanTersimpan[(int) $pertanyaanItem['id']] ?? null;
+        }
+        unset($pertanyaanItem);
+
+        $indeksTahap = 0;
+        foreach ($tahapan as $i => $tahap) {
+            if ((int) $tahap['id'] === $pengisianId) {
+                $indeksTahap = $i;
+                break;
+            }
+        }
+        $jumlahTahap = count($tahapan);
+        $nomorTahap = $indeksTahap + 2;
 
         if ($pengisian['status'] === 'BELUM_MULAI') {
             $db->table('pengisian_survei')->where('id', $pengisianId)->update([
@@ -122,6 +132,11 @@ class SurveiPublik extends BaseController
             'tahapan' => $tahapan,
             'nomorTahap' => $nomorTahap,
             'jumlahTahap' => $jumlahTahap,
+            'indeksTahap' => $indeksTahap,
+            'tahapSebelumnyaId' => $tahapSebelumnyaId,
+            'tahapBerikutnyaId' => $tahapBerikutnyaId,
+            'isTahapTerakhir' => $isTahapTerakhir,
+            'readOnly' => $readOnly,
         ]);
     }
 
@@ -260,8 +275,18 @@ class SurveiPublik extends BaseController
             if (!$db->transStatus()) throw new \RuntimeException('Penyimpanan jawaban gagal.');
             $db->transCommit();
 
+            $tahapBerikutnya = $db->table('pengisian_survei')
+                ->where('submission_id', $pengisian['submission_id'])
+                ->where('id >', $pengisianId)
+                ->orderBy('id', 'ASC')->get()->getRowArray();
+
+            if ($tahapBerikutnya) {
+                return redirect()->to(site_url('survei/isi/' . (int) $tahapBerikutnya['id'] . '?resi=' . rawurlencode($resi)))
+                    ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Jawaban ' . $pengisian['kode'] . ' berhasil disimpan. Silakan lanjut ke tahap berikutnya.']);
+            }
+
             return redirect()->to(site_url('survei?resi=' . rawurlencode($resi)))
-                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Jawaban ' . $pengisian['kode'] . ' berhasil disimpan. Melanjutkan ke tahap berikutnya.']);
+                ->with('pesan_form', ['tipe' => 'success', 'teks' => 'Seluruh rangkaian survei berhasil diselesaikan.']);
         } catch (Throwable $e) {
             $db->transRollback();
             log_message('error', 'Simpan jawaban publik: ' . $e->getMessage());
