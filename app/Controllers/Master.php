@@ -11,6 +11,7 @@ class Master extends BaseController
     private BaseConnection $db;
     private array $master = [
         'gender'=>['tabel'=>'master_gender','label'=>'Gender'],
+        'umur'=>['tabel'=>'master_umur','label'=>'Umur Responden'],
         'pekerjaan'=>['tabel'=>'master_pekerjaan','label'=>'Pekerjaan'],
         'pendidikan'=>['tabel'=>'master_pendidikan','label'=>'Pendidikan'],
         'status-responden'=>['tabel'=>'master_status_responden','label'=>'Status Responden'],
@@ -32,7 +33,7 @@ class Master extends BaseController
         if($q!=='') $b->like('m.nama',$q);
         if($st==='0'||$st==='1') $b->where('m.aktif',(int)$st);
         $total=(clone $b)->countAllResults(false);
-        $items=$b->orderBy('m.id','ASC')->limit($per,($hal-1)*$per)->get()->getResultArray();
+        $items=$jenis==='umur' ? $b->orderBy('m.urutan','ASC')->orderBy('m.id','ASC')->limit($per,($hal-1)*$per)->get()->getResultArray() : $b->orderBy('m.id','ASC')->limit($per,($hal-1)*$per)->get()->getResultArray();
         $opsi=[];
         if($jenis==='sektor' && $this->db->tableExists('master_bidang')) $opsi=$this->db->table('master_bidang')->select('id,nama')->where('aktif',1)->orderBy('nama')->get()->getResultArray();
         return $this->berhasil('Data berhasil dimuat.',['items'=>$items,'opsi_bidang'=>$opsi,'halaman'=>$hal,'per_halaman'=>$per,'total'=>$total,'jumlah_halaman'=>max(1,(int)ceil($total/$per))]);
@@ -44,6 +45,10 @@ class Master extends BaseController
         $t=$c['tabel']; if(!$this->db->tableExists($t)) return $this->gagal('Tabel master belum tersedia.',409);
         $id=(int)$this->request->getPost('id'); $nama=trim((string)$this->request->getPost('nama'));
         $aturan=['nama'=>'required|min_length[2]|max_length[150]']; $data=['nama'=>$nama];
+        if($jenis==='umur'){
+            $urutan=(int)$this->request->getPost('urutan');
+            $data['urutan']=$urutan>0?$urutan:($id?(int)($this->db->table($t)->select('urutan')->where('id',$id)->get()->getRowArray()['urutan']??1):((int)$this->db->table($t)->selectMax('urutan')->get()->getRowArray()['urutan']+1));
+        }
         if($jenis==='sektor'){
             $bidang=(int)$this->request->getPost('id_bidang');
             $aturan['id_bidang']='required|is_natural_no_zero';
