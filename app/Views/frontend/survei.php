@@ -25,8 +25,9 @@
 <div class="kicker mb-3">DPMPTSP PROVINSI KALIMANTAN SELATAN</div>
 <h1 class="display-6 fw-bold mb-2" style="color:#153f70">Survei Pelayanan dan Integritas</h1>
 <p class="text-secondary mb-4">Partisipasi Anda membantu peningkatan kualitas pelayanan dan penguatan integritas.</p>
-<div class="progress mb-3"><div class="progress-bar" style="width:<?= (int) round(100 / (count($surveiTersedia ?? []) + 1)) ?>%"></div></div>
-<div class="d-flex justify-content-between gap-2"><span class="step active">01 IDENTITAS RESPONDEN</span><?php foreach (($surveiTersedia ?? []) as $i => $s): ?><span class="step"><?= sprintf('%02d', $i + 2) ?> <?= esc($s['kode']) ?></span><?php endforeach; ?></div>
+<?php $daftarLangkah = !empty($daftarPengisian) ? $daftarPengisian : ($surveiTersedia ?? []); $jumlahLangkah = count($daftarLangkah) + 1; ?>
+<div class="progress mb-3"><div class="progress-bar" style="width:<?= (int) round(100 / max(1, $jumlahLangkah)) ?>%"></div></div>
+<div class="d-flex justify-content-between gap-2 flex-wrap"><span class="step active">01 IDENTITAS RESPONDEN</span><?php foreach ($daftarLangkah as $i => $s): ?><span class="step"><?= sprintf('%02d', $i + 2) ?> <?= esc($s['kode']) ?></span><?php endforeach; ?></div>
 </section>
 <?php $pesanForm=session()->getFlashdata('pesan_form'); ?>
 <?php if(!empty($pesanForm)): ?><div class="alert alert-<?= esc($pesanForm['tipe']) ?>"><?= esc($pesanForm['teks']) ?></div><?php endif; ?>
@@ -34,10 +35,10 @@
 <div class="kicker mb-2">STEP 01</div><h2 class="h4 fw-bold mb-1">Identitas Responden</h2><p class="text-secondary mb-4">Lengkapi data responden sebelum melanjutkan ke pengisian survei.</p>
 <?php if(!empty($pesanResi)): ?><div class="alert alert-<?= esc($pesanResi['tipe']) ?>"><?= esc($pesanResi['teks']) ?></div><?php endif; ?>
 <?php if(empty($hasilResi)): ?>
-<form method="get" action="<?= site_url('survei') ?>" class="row g-2"><div class="col-md-9"><label class="form-label" for="resi">Nomor Resi SIMAPAN</label><input class="form-control" id="resi" name="resi" value="<?= esc($resi ?? '') ?>" maxlength="20" required></div><div class="col-md-3 d-flex align-items-end"><button class="btn-survey btn-survey-primary w-100">Periksa Resi</button></div></form>
+<div class="alert alert-danger mb-0">Nomor resi belum berhasil diverifikasi. Silakan buka kembali tautan survei yang memuat nomor resi dari SIMAPAN.</div>
 <?php elseif (($statusSubmission ?? null) === 'DIARSIPKAN'): ?>
 <div class="alert alert-warning mb-0">Rangkaian survei pada nomor resi ini telah diarsipkan dan tidak dapat dilanjutkan. Silakan hubungi petugas.</div>
-<?php elseif (!empty($sudahAdaSubmission) && ($statusSubmission ?? '') === 'AKTIF' && (string) service('request')->getGet('tahap') === 'identitas'): ?>
+<?php elseif (!empty($sudahAdaSubmission) && ($statusSubmission ?? '') === 'AKTIF'): ?>
 <div class="survey-respondent-card mb-4">
 <div class="survey-kicker">STEP 01 · IDENTITAS RESPONDEN</div>
 <h3 class="h5 fw-bold mb-3">Identitas yang telah tersimpan</h3>
@@ -50,15 +51,15 @@
 </div>
 <div class="d-flex justify-content-between mt-4 gap-2 flex-wrap">
 <a href="<?= site_url('/') ?>" class="btn-survey btn-survey-light text-decoration-none">← Kembali</a>
-<?php $langkahPertama = $daftarPengisian[0] ?? null; ?>
-<?php if ($langkahPertama): ?><a href="<?= site_url('survei/isi/' . (int) $langkahPertama['id'] . '?resi=' . rawurlencode($resi)) ?>" class="btn-survey btn-survey-primary text-decoration-none">Lanjut →</a><?php endif; ?>
+<?php $langkahBerikutnya = $tahapBerikutnya ?? null; ?>
+<?php if ($langkahBerikutnya): ?><a href="<?= site_url('survei/isi/' . (int) $langkahBerikutnya['id'] . '?resi=' . rawurlencode($resi)) ?>" class="btn-survey btn-survey-primary text-decoration-none">Lanjut ke <?= esc($langkahBerikutnya['kode']) ?> →</a><?php else: ?><span class="text-success fw-semibold">Seluruh survei telah selesai.</span><?php endif; ?>
 </div>
 </div>
 <?php else: ?>
 <form id="formIdentitas" method="post" action="<?= site_url('survei/identitas') ?>">
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>">
 <div class="row g-3 mb-4">
-<div class="col-md-6"><label class="form-label">Nomor Resi</label><input class="form-control" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>" readonly></div>
+<div class="col-md-6"><label class="form-label">Nomor Resi</label><input class="form-control" value="<?= esc($hasilResi['no_resi'] ?? $resi ?? '') ?>" disabled aria-disabled="true"><div class="form-text">Nomor resi diverifikasi melalui tautan SIMAPAN dan tidak dapat diubah.</div></div>
 <div class="col-md-6"><label class="form-label required" for="nama_pemohon">Nama Pemohon</label><input class="form-control" id="nama_pemohon" name="nama_pemohon" value="<?= esc($hasilResi['nama_pemohon'] ?? '') ?>" <?= !empty($hasilResi['nama_pemohon'])?'readonly':'' ?> required maxlength="200"><?php if(empty($hasilResi['nama_pemohon'])): ?><div class="form-text">Nama tidak tersedia dari SIMAPAN, silakan lengkapi.</div><?php endif; ?></div>
 <div class="col-md-6"><label class="form-label required" for="gender_id">Jenis Kelamin</label><select class="form-select" id="gender_id" name="gender_id" required><option value="">Pilih jenis kelamin</option><?php foreach(($opsiGender??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
 <div class="col-md-6"><label class="form-label required" for="pendidikan_id">Pendidikan</label><select class="form-select" id="pendidikan_id" name="pendidikan_id" required><option value="">Pilih pendidikan</option><?php foreach(($opsiPendidikan??[]) as $o): ?><option value="<?= (int)$o['id'] ?>"><?= esc($o['nama']) ?></option><?php endforeach; ?></select></div>
