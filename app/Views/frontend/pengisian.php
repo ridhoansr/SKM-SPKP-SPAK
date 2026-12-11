@@ -10,8 +10,8 @@
         body{background:#f3f7fb;color:#172b46}
         .topbar{background:var(--navy);color:#fff}
         .brand-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#12c5d8,#2386c4);color:#05213b;font-weight:800}
-        .panel{border:1px solid #e4ebf3;border-radius:16px;box-shadow:0 8px 24px rgba(17,43,73,.05)}
-        .question{border:1px solid #e5ecf3;border-radius:13px;padding:20px;background:#fff}
+        .panel{border:1px solid #e4ebf3;border-radius:18px;box-shadow:0 10px 30px rgba(17,43,73,.06);background:#fff}.survey-shell{max-width:1320px!important}.survey-hero{border:1px solid #e4ebf3;border-top:4px solid var(--cyan);border-radius:20px;background:linear-gradient(120deg,#fff,#f7fcff);box-shadow:0 10px 30px rgba(17,43,73,.05)}
+        .question{border:1px solid #e5ecf3;border-radius:16px;padding:24px;background:linear-gradient(145deg,#fff,#fcfdff);box-shadow:0 5px 18px rgba(17,43,73,.035);margin-bottom:1.25rem!important}.question h2{font-size:1.05rem;line-height:1.55}.question .small.text-secondary{letter-spacing:.04em}.question .option{min-height:58px;align-items:center;background:#fbfdff;transition:.18s ease}.question .option:hover{border-color:#8adbe7;background:#f3fcfe}
         .option{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e8eef4;border-radius:10px;margin-top:9px;cursor:pointer}
         .option:has(input:checked){border-color:var(--cyan);background:#f0fcfe}
         .kicker{color:#078da8;font-size:.75rem;font-weight:800;letter-spacing:.12em}
@@ -24,10 +24,10 @@
         <div><strong class="d-block">SURVEI DPMPTSP</strong><small class="text-white-50">SKM · SPKP · SPAK</small></div>
     </div>
 </header>
-<main class="container py-4 py-lg-5" style="max-width:900px">
-    <section class="panel p-3 p-md-4 mb-4">
+<main class="container survey-shell py-4 py-lg-5">
+    <section class="survey-hero panel p-4 p-lg-5 mb-4">
         <div class="text-uppercase fw-bold small mb-2" style="letter-spacing:.14em;color:#1487aa">DPMPTSP PROVINSI KALIMANTAN SELATAN</div>
-        <h1 class="h3 fw-bold mb-2">Survei Persepsi Kualitas Pelayanan &amp; Survei Persepsi Anti Korupsi</h1>
+        <h1 class="display-6 fw-bold mb-2" style="color:#153f70">Survei Persepsi Kualitas Pelayanan &amp; Survei Persepsi Anti Korupsi</h1>
         <p class="text-secondary mb-3">Partisipasi Anda membantu peningkatan kualitas pelayanan dan penguatan integritas.</p>
         <div class="progress mb-3"><div class="progress-bar" style="width:<?= (int) round((($nomorTahap ?? 2) / max(1, ($jumlahTahap ?? 1) + 1)) * 100) ?>%;background:linear-gradient(90deg,#14558d,#14bfd5)"></div></div>
         <div class="d-flex justify-content-between flex-wrap gap-2 small">
@@ -81,14 +81,18 @@
             </section>
         <?php endforeach; ?>
 
-        <div class="panel p-3 p-md-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-            <div><strong>Periksa kembali jawaban Anda.</strong><div class="small text-secondary">Setelah dikirim, survei ini akan berstatus selesai dan tidak dapat diubah.</div></div>
-            <button class="btn btn-info text-white btn-lg px-4" type="submit" >Kirim Jawaban</button>
+        <div class="panel p-3 p-md-4 mt-4">
+            <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3">
+                <a href="<?= site_url('survei?resi=' . rawurlencode($resi)) ?>" class="btn btn-light border px-4 py-3 fw-semibold" id="tombolKembali">&larr; Kembali</a>
+                <div class="text-md-center flex-grow-1"><strong>Periksa kembali jawaban Anda.</strong><div class="small text-secondary">Setelah dikirim, survei ini akan berstatus selesai dan tidak dapat diubah.</div></div>
+                <button class="btn btn-info text-white btn-lg px-5 py-3 fw-semibold" type="submit">Kirim Jawaban <span aria-hidden="true">&rarr;</span></button>
+            </div>
         </div>
     </form>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+document.getElementById('tombolKembali').addEventListener('click', function (event) { event.preventDefault(); if (window.history.length > 1) window.history.back(); else window.location.href = this.href; });
 document.querySelector("form").addEventListener("submit", function (event) {
     event.preventDefault();
     const form = this;
