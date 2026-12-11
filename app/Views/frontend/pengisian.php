@@ -7,7 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link href="<?= base_url('css/survei-form.css') ?>" rel="stylesheet">
 <style>
-.survey-shell{max-width:1040px!important}
+.survey-reference-page{background:#fff!important}
+.survey-shell{max-width:1000px!important}
 .survey-page-card{position:relative;overflow:hidden;padding:32px 34px 30px;border:1px solid #e1eaf2;border-radius:24px;background:#fff;box-shadow:0 15px 42px rgba(18,59,115,.07)}
 .survey-page-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#123b73,#1769b0,#16b9e8)}
 .survey-hero-centered{display:block;min-height:0;padding:22px 0 26px!important;margin:0!important;border:0;border-radius:0;background:transparent;box-shadow:none}
@@ -53,8 +54,8 @@
 }
 </style>
 </head>
-<body>
-<main class="container survey-shell py-4 py-lg-5">
+<body class="survey-reference-page">
+<main class="container survey-shell py-4">
 <div class="survey-page-card">
 <section class="survey-hero survey-hero-centered text-center">
 <div class="survey-organization">DPMPTSP PROVINSI KALIMANTAN SELATAN</div>
@@ -82,7 +83,7 @@
 <?= csrf_field() ?><input type="hidden" name="resi" value="<?= esc($resi) ?>">
 <?php foreach ($pertanyaan as $i => $p): ?>
 <fieldset class="survey-question">
-<legend class="survey-question-legend"><span class="survey-question-number"><?= $i + 1 ?></span><span><?= esc($p['kode_pertanyaan']) ?></span><?php if ((int) $p['wajib_diisi'] === 1): ?><span class="survey-question-star">*</span><?php endif; ?></legend>
+<legend class="survey-question-legend"><span class="survey-question-number"><?= $i + 1 ?></span><span>PERTANYAAN <?= sprintf('%02d', $i + 1) ?> · <?= esc($p['kode_pertanyaan']) ?></span><?php if ((int) $p['wajib_diisi'] === 1): ?><span class="survey-question-star">*</span><?php endif; ?></legend>
 <div class="survey-question-body"><p class="survey-question-text"><?= esc($p['teks_pertanyaan']) ?></p>
 <?php if (($p['tipe_jawaban'] ?? 'pilihan') === 'teks'): ?>
 <label class="form-label small fw-semibold text-secondary" for="jawaban_<?= (int) $p['id'] ?>">Jawaban uraian</label>
